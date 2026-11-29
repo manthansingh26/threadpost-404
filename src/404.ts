@@ -201,16 +201,16 @@ function deliver(): void {
   deliveryOutcome.classList.remove('is-stamped');
   completionStamp.textContent = 'IN TRANSIT';
 
+  let completionMessage: string;
   if (result.suggestions.some((item) => item.route.path === route.path)) {
-    outcomeMessage.textContent = `Pip reconnected the thread to ${route.title}. The missing page is still missing; this is its real next stop.`;
-    destinationLink.textContent = `Open ${route.title}`;
+    completionMessage = `Pip reconnected the thread to ${route.title}. The missing page is still missing; this is its real next stop.`;
   } else if (result.kind === 'unknown' || result.kind === 'invalid') {
-    outcomeMessage.textContent = `You chose ${route.title}. Pip found no matching address for this letter, so this is your chosen stop.`;
-    destinationLink.textContent = `Open ${route.title}`;
+    completionMessage = `You chose ${route.title}. Pip found no matching address for this letter, so this is your chosen stop.`;
   } else {
-    outcomeMessage.textContent = `Pip carried the letter to ${route.title}, the real stop you chose.`;
-    destinationLink.textContent = `Open ${route.title}`;
+    completionMessage = `Pip carried the letter to ${route.title}, the real stop you chose.`;
   }
+  outcomeMessage.textContent = `Pip is carrying the letter to ${route.title}. The delivery is still in transit.`;
+  destinationLink.textContent = `Open ${route.title}`;
   destinationLink.href = route.path;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,6 +220,7 @@ function deliver(): void {
     mapScene.classList.add('is-connected');
     mapScene.classList.remove('is-delivering');
     deliveryOutcome.classList.add('is-stamped');
+    outcomeMessage.textContent = completionMessage;
     deliverButton.disabled = false;
     if (replayButton) replayButton.disabled = false;
     destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
