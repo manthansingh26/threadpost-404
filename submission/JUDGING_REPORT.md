@@ -18,7 +18,7 @@ The production app is safe to freeze. The most valuable remaining design correct
 ## Measured facts kept separate from judging
 
 - Actual public `/galery` and the tested arbitrary/nested routes returned HTTP 404; all six real routes returned HTTP 200 in the 33/33 production smoke run.
-- Production browser interaction suite recorded 39/39 passes before this documentation package. The current recheck again passed 33/33.
+- After the PR #4 documentation deployment, the production browser interaction suite passed 39/39 and the route smoke suite passed 33/33.
 - `npm run test:all` in the isolated source worktree passed 15 Node tests, TypeScript/build, and 17 Playwright tests.
 - Fresh public `/galery` Lighthouse mobile (360×800): Performance 100, Accessibility 100, Best Practices 96, SEO 92. The genuine 404 causes the SEO status deduction and the browser’s expected 404 console notice affects Best Practices.
 - None of these automated checks proves complete WCAG conformance or guarantees a competition result.

@@ -4,8 +4,8 @@
 
 - **Public URL:** https://threadpost-404.rajpurohitmanthan5.workers.dev/
 - **Primary judge URL:** https://threadpost-404.rajpurohitmanthan5.workers.dev/galery
-- **Current `main`/deployed source commit:** `f387c9d8b7ff515404ebfbe326002430b718dc38` (documentation-only PR #4 merge)
-- **Active Worker version:** `ae711659`, Ready, 100% traffic when checked in Cloudflare deployments
+- **Verified `main`/deployed source commit before the presentation PR:** `f387c9d8b7ff515404ebfbe326002430b718dc38` (documentation-only PR #4 merge)
+- **Worker version at that verification:** `ae711659`, Ready, 100% traffic when checked in Cloudflare deployments. If the presentation PR merges, use the dashboard and smoke test to update the final submission record; this version label is time-specific.
 - **Last verified application-code release and rollback reference:** `fb56706fbd350cdaa2ee2251b3c2b839316353c2` (Worker `a9f16709`). The subsequent PR #4 merge changed README only.
 - **Hosting:** Existing Cloudflare Worker `threadpost-404`, static assets from `dist/`, native `404-page` routing. No URL or configuration change in this release package.
 
