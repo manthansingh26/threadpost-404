@@ -33,6 +33,7 @@ credentials.*
 *~
 tmp/
 .cache/
+.wrangler/
 .DS_Store
 Thumbs.db
 
