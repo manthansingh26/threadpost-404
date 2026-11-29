@@ -1,0 +1,50 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+coverage/
+.nyc_output/
+
+# Test runner output (checked-in screenshots and Lighthouse evidence stay in artifacts/)
+playwright-report/
+test-results/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+!.npmrc.example
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+credentials.*
+
+# Temporary files, logs, and editor/OS state
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+tmp/
+.cache/
+.DS_Store
+Thumbs.db
+
+# Local agent state
+.gravitas/
+.taste-skill/
+shots/
+
+# Graphify runtime metadata and large generated exports; retain GRAPH_REPORT.md
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/graph.html
+graphify-out/graph.json
+graphify-out/manifest.json
+graphify-out/cost.json

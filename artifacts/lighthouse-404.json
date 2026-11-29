@@ -1,0 +1,64 @@
+{
+  "url": "http://127.0.0.1:4173/galery",
+  "status": "404 expected",
+  "formFactor": "mobile 360 × 800",
+  "generatedAt": "2026-11-29T12:52:00.801Z",
+  "scores": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 96,
+    "seo": 91
+  },
+  "runtimeError": null,
+  "categoryModes": {
+    "performance": null,
+    "accessibility": null,
+    "best-practices": null,
+    "seo": null
+  },
+  "auditCount": 155,
+  "failedAudits": [
+    {
+      "id": "errors-in-console",
+      "title": "Browser errors were logged to the console",
+      "score": 0,
+      "displayValue": ""
+    },
+    {
+      "id": "unused-css-rules",
+      "title": "Reduce unused CSS",
+      "score": 0,
+      "displayValue": "Est savings of 19 KiB"
+    },
+    {
+      "id": "http-status-code",
+      "title": "Page has unsuccessful HTTP status code",
+      "score": 0,
+      "displayValue": "404"
+    },
+    {
+      "id": "bf-cache",
+      "title": "Page prevented back/forward cache restoration",
+      "score": 0,
+      "displayValue": "1 failure reason"
+    },
+    {
+      "id": "document-latency-insight",
+      "title": "Document request latency",
+      "score": 0.5,
+      "displayValue": "Est savings of 12 KiB"
+    },
+    {
+      "id": "network-dependency-tree-insight",
+      "title": "Network dependency tree",
+      "score": 0,
+      "displayValue": ""
+    },
+    {
+      "id": "render-blocking-insight",
+      "title": "Render-blocking requests",
+      "score": 0,
+      "displayValue": "Est savings of 170 ms"
+    }
+  ]
+}
