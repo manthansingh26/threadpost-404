@@ -48,6 +48,16 @@ test('the moved-address alias shows its real archive destination', async ({ page
   await expect(page.locator('#destination-link')).toHaveAttribute('href', '/archive/first-delivery/');
 });
 
+test('the quickest recovery links work before the optional delivery', async ({ page }) => {
+  const response = await page.goto('/galery');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('#suggestion-panel a')).toBeVisible();
+  await expect(page.locator('#suggestion-panel a')).toHaveAttribute('href', '/gallery/');
+  await expect(page.getByRole('link', { name: /Take the home route/ })).toHaveAttribute('href', '/');
+  await expect(page.locator('#delivery-outcome')).toBeHidden();
+  await expect(page.locator('#deliver-button')).toBeEnabled();
+});
+
 test('unknown paths stay honest and offer search, directory, and home', async ({ page }) => {
   const response = await page.goto('/random-invented-address');
   expect(response?.status()).toBe(404);
@@ -113,6 +123,153 @@ test('keyboard controls work, the letter clue opens, and delivery resets', async
   await expect(page.locator('#envelope-clue')).toBeHidden();
 });
 
+test('envelope label, expanded state, clue, automatic opening, replay, and reset stay in sync', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/galery');
+  const inspect = page.locator('#inspect-envelope');
+  const clue = page.locator('#envelope-clue');
+
+  await expect(inspect).toHaveAttribute('aria-expanded', 'false');
+  await expect(inspect).toHaveText('Open the envelope');
+  await expect(clue).toBeHidden();
+  await inspect.click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'true');
+  await expect(inspect).toHaveText('Close the envelope');
+  await expect(clue).toBeVisible();
+  await inspect.click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'false');
+  await expect(inspect).toHaveText('Open the envelope');
+  await expect(clue).toBeHidden();
+
+  await page.locator('#deliver-button').click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'true');
+  await expect(inspect).toHaveText('Close the envelope');
+  await expect(clue).toBeVisible();
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+  await expect(page.locator('#completion-stamp')).toHaveText(/^TP-[0-9A-Z]{7}$/u);
+  await expect(page.locator('#delivery-status')).toContainText('postmark is TP-');
+
+  await inspect.click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#replay-delivery').click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'true');
+  await expect(inspect).toHaveText('Close the envelope');
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+
+  await page.locator('#reset-delivery').click();
+  await expect(inspect).toHaveAttribute('aria-expanded', 'false');
+  await expect(inspect).toHaveText('Open the envelope');
+  await expect(clue).toBeHidden();
+  await expect(page.locator('#delivery-outcome')).toBeHidden();
+});
+
+test('changing a delivered destination clears the old result and delivers to each of the six real routes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/random-invented-address');
+  const routes = [
+    { path: '/', title: 'The Post Office', key: 'home' },
+    { path: '/gallery/', title: 'Stamp Gallery', key: 'gallery' },
+    { path: '/archive/', title: 'Letter Archive', key: 'archive' },
+    { path: '/archive/first-delivery/', title: 'The First Delivery', key: 'first-delivery' },
+    { path: '/about/', title: 'About Pip', key: 'about' },
+    { path: '/contact/', title: 'Project Notes', key: 'contact' },
+  ];
+
+  for (const [index, route] of routes.entries()) {
+    if (index > 0) {
+      await page.locator(`.destination-option[data-path="${route.path}"]`).click();
+      await expect(page.locator('#delivery-outcome')).toBeHidden();
+      await expect(page.locator('#delivery-status')).toContainText(`${route.title} selected`);
+      await expect(page.locator('#map-scene')).not.toHaveClass(/is-connected/);
+      await expect(page.locator('#map-scene')).not.toHaveClass(new RegExp(`destination-${routes[index - 1].key}`));
+    } else {
+      await page.locator(`.destination-option[data-path="${route.path}"]`).click();
+    }
+
+    await page.locator('#deliver-button').click();
+    await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+    await expect(page.locator('#destination-link')).toHaveAttribute('href', route.path);
+    await expect(page.locator('#destination-link')).toContainText(`Open ${route.title}`);
+    await expect(page.locator('#delivery-status')).toContainText(`Delivery complete. ${route.title}`);
+    await expect(page.locator('#map-scene')).toHaveClass(new RegExp(`destination-${route.key}`));
+  }
+});
+
+test('reset during delivery cancels the pending completion and permits a fresh destination', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/galery');
+  await page.locator('#deliver-button').click();
+  await expect(page.locator('#delivery-status')).toContainText('Pip is carrying the letter to Stamp Gallery');
+  await page.locator('#reset-delivery').click();
+  await expect(page.locator('#delivery-outcome')).toBeHidden();
+  await expect(page.locator('#envelope')).not.toHaveClass(/is-open/);
+  await expect(page.locator('#inspect-envelope')).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(1350);
+  await expect(page.locator('#delivery-outcome')).toBeHidden();
+  await expect(page.locator('#map-scene')).not.toHaveClass(/is-connected/);
+  await expect(page.locator('#delivery-status')).toHaveText('Delivery reset. Choose a destination to begin again.');
+
+  await page.locator('.destination-option[data-path="/contact/"]').click();
+  await page.locator('#deliver-button').click();
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+  await expect(page.locator('#destination-link')).toHaveAttribute('href', '/contact/');
+});
+
+test('rapid start events cannot overlap and completed deliveries can be replayed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/galery');
+  const startState = await page.evaluate(() => {
+    for (let index = 0; index < 8; index += 1) {
+      document.querySelector('#deliver-button')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      document.querySelector('#replay-delivery')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
+    return {
+      status: document.querySelector('#delivery-status')?.textContent,
+      deliverDisabled: document.querySelector('#deliver-button')?.hasAttribute('disabled'),
+      replayDisabled: document.querySelector('#replay-delivery')?.hasAttribute('disabled'),
+    };
+  });
+  expect(startState.status).toContain('Pip is carrying the letter to Stamp Gallery');
+  expect(startState.deliverDisabled).toBe(true);
+  expect(startState.replayDisabled).toBe(true);
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+  await expect(page.locator('#delivery-status')).toContainText('Delivery complete. Stamp Gallery');
+  await expect(page.locator('#destination-link')).toHaveAttribute('href', '/gallery/');
+
+  await page.locator('#replay-delivery').click();
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+  await expect(page.locator('#destination-link')).toHaveAttribute('href', '/gallery/');
+  await expect(page.locator('#map-scene')).toHaveClass(/destination-gallery/);
+});
+
+test('route search matches canonical paths, titles, and route keywords without inventing results', async ({ page }) => {
+  await page.goto('/random-invented-address');
+  const search = page.getByLabel('Search THREADPOST pages');
+  const cases = [
+    ['/', ['/']],
+    ['/gallery/', ['/gallery/']],
+    ['/archive/', ['/archive/']],
+    ['/archive/first-delivery/', ['/archive/first-delivery/']],
+    ['/about/', ['/about/']],
+    ['/contact/', ['/contact/']],
+    ['The Post Office', ['/']],
+    ['Stamp Gallery', ['/gallery/']],
+    ['Letter Archive', ['/archive/']],
+    ['The First Delivery', ['/archive/first-delivery/']],
+    ['privacy', ['/contact/']],
+    ['About Pip', ['/about/']],
+    ['archive', ['/archive/', '/archive/first-delivery/']],
+    ['/not-a-real-page', []],
+  ];
+  for (const [query, expectedPaths] of cases) {
+    await search.fill(query);
+    const visiblePaths = await page.locator('#route-index li:visible a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(visiblePaths, query).toEqual(expectedPaths);
+    if (expectedPaths.length === 0) await expect(page.locator('#no-results')).toBeVisible();
+    else await expect(page.locator('#no-results')).toBeHidden();
+  }
+});
+
 test('reduced-motion mode keeps delivery usable without a long animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/galery');
@@ -130,15 +287,15 @@ test('the page is keyboard-legible, passes automated accessibility checks, and f
 
   const desktopWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(desktopWidth).toBeLessThanOrEqual(1440);
-  await mkdir('artifacts/screenshots', { recursive: true });
-  await page.screenshot({ path: 'artifacts/screenshots/threadpost-404-desktop.png', fullPage: true });
+  await mkdir('test-results/qa-screenshots', { recursive: true });
+  await page.screenshot({ path: 'test-results/qa-screenshots/threadpost-404-desktop.png', fullPage: true });
 
   const mobile = await browser.newPage({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1 });
   const mobileResponse = await mobile.goto('/galery');
   expect(mobileResponse?.status()).toBe(404);
   expect(await mobile.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await expect(mobile.getByRole('link', { name: /Take the home route/ })).toBeVisible();
-  await mobile.screenshot({ path: 'artifacts/screenshots/threadpost-404-mobile.png', fullPage: true });
+  await mobile.screenshot({ path: 'test-results/qa-screenshots/threadpost-404-mobile.png', fullPage: true });
   await mobile.close();
 });
 

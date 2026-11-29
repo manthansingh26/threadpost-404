@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizePathname, resolveRecovery, ROUTES } from '../../src/recovery.ts';
+import { findRoutes, makePostmark, normalizePathname, resolveRecovery, ROUTES } from '../../src/recovery.ts';
 
 test('normalizes case, duplicate slashes, trailing slashes, and query strings', () => {
   assert.equal(normalizePathname('///GALERY///?source=letter#stamp'), '/galery');
@@ -33,6 +33,41 @@ test('unknown addresses stay unknown and never receive an invented path', () => 
   assert.equal(result.kind, 'unknown');
   assert.deepEqual(result.suggestions, []);
   assert.equal(ROUTES.length, 6);
+});
+
+test('route search recognizes every canonical pathname, page title, and declared keyword', () => {
+  const queries = [
+    ['/', ['/']],
+    ['/gallery/', ['/gallery/']],
+    ['/archive/', ['/archive/']],
+    ['archive/first-delivery', ['/archive/first-delivery/']],
+    ['/about/', ['/about/']],
+    ['/contact/', ['/contact/']],
+    ['The Post Office', ['/']],
+    ['Post Office', ['/']],
+    ['The First Delivery', ['/archive/first-delivery/']],
+    ['privacy', ['/contact/']],
+    ['About Pip', ['/about/']],
+  ];
+
+  for (const [query, expected] of queries) {
+    assert.deepEqual(findRoutes(query).map(({ path }) => path), expected, query);
+  }
+});
+
+test('route search returns only manifest destinations and keeps unknown searches empty', () => {
+  assert.deepEqual(findRoutes('/does-not-exist'), []);
+  assert.deepEqual(findRoutes('a made up page with no destination'), []);
+  assert.ok(findRoutes('delivery').every((route) => ROUTES.includes(route)));
+  assert.equal(findRoutes('').length, ROUTES.length);
+});
+
+test('commemorative postmarks are stable, path-derived, and do not expose the address', () => {
+  const first = makePostmark('/a-private-looking-path');
+  assert.match(first, /^TP-[0-9A-Z]{7}$/u);
+  assert.equal(makePostmark('/a-private-looking-path'), first);
+  assert.notEqual(makePostmark('/a-different-path'), first);
+  assert.equal(first.includes('private'), false);
 });
 
 test('suggestions are deterministic and point into the route manifest', () => {
