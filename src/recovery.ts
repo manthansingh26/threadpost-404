@@ -14,6 +14,19 @@ export interface RouteSuggestion {
 
 export type RecoveryKind = 'alias' | 'suggestions' | 'unknown' | 'invalid';
 
+export type StampTone = 'strawberry' | 'butter' | 'sage' | 'plum' | 'ochre' | 'moss';
+
+export interface LostLetter {
+  id: number;
+  edition: string;
+  title: string;
+  stampLabel: string;
+  stampTone: StampTone;
+  greeting: string;
+  body: string;
+  signoff: string;
+}
+
 export interface RecoveryResult {
   kind: RecoveryKind;
   normalizedPath: string | null;
@@ -23,6 +36,7 @@ export interface RecoveryResult {
   dialogue: string;
   stamp: string;
   clue: string;
+  lostLetter: LostLetter;
 }
 
 export const ROUTES: RouteRecord[] = [
@@ -130,6 +144,69 @@ const DIALOGUES = [
 
 const STAMPS = ['ROUTE MENDED', 'RETURN TO WEB', 'DELIVERED WITH CARE', 'THREAD REJOINED'];
 
+export const LOST_LETTERS: LostLetter[] = [
+  {
+    id: 0,
+    edition: 'LOST LETTER 01 · DETOUR DESK',
+    title: 'Notes from a scenic detour',
+    stampLabel: 'SCENIC\nROUTE',
+    stampTone: 'strawberry',
+    greeting: 'Dear traveller,',
+    body: 'The tidy maps never print the side lanes where you happen upon warm bread or a friendly spider. Keep your footing light; even a stray turn still sits one thread from town.',
+    signoff: '— Pip, Counter 04',
+  },
+  {
+    id: 1,
+    edition: 'LOST LETTER 02 · SILK SCHOOL',
+    title: 'From a spider still learning the web',
+    stampLabel: 'FIRST\nSPOOL',
+    stampTone: 'butter',
+    greeting: 'Hello from the eaves,',
+    body: 'This morning I tied an anchor thread round the wrong bookmark and hauled up a teacup instead of a webpage. Even post spiders untangle their corners one gentle step at a time.',
+    signoff: '— Pip (practising neat corners)',
+  },
+  {
+    id: 2,
+    edition: 'LOST LETTER 03 · RETURNED BIN',
+    title: 'Gratitude for steady hands',
+    stampLabel: 'SAFE\nHANDS',
+    stampTone: 'sage',
+    greeting: 'To whoever lifted this flap,',
+    body: 'Most hurried visitors slam the tab shut on an undelivered envelope, yet here you are, smoothing out the stamp. Thank you for helping a small stray page find a steady doorway.',
+    signoff: '— Counter 04, with warm ink',
+  },
+  {
+    id: 3,
+    edition: 'LOST LETTER 04 · UNLISTED LANE',
+    title: 'Postcard from Paper Lantern Alley',
+    stampLabel: 'LANTERN\nALLEY',
+    stampTone: 'plum',
+    greeting: 'Greetings from past the last index,',
+    body: 'Two streets beyond the broken semicolon sits a crooked kiosk where stray bookmarks trade scones and postal jokes. Tell the main counter we left a porch lantern lit for lost footsteps.',
+    signoff: '— Postmistress Moth & Pip',
+  },
+  {
+    id: 4,
+    edition: 'LOST LETTER 05 · MENDING KIT',
+    title: 'The borrowed brass thimble',
+    stampLabel: 'BRASS\nTHIMBLE',
+    stampTone: 'ochre',
+    greeting: 'Friend at the window,',
+    body: 'Beside my inkpot sits a tiny thimble reserved for links whose hems came undone mid-post. A snapped thread is never ruined; it is only waiting for patient hands to knot it whole.',
+    signoff: '— Pip, Pocket Post Office',
+  },
+  {
+    id: 5,
+    edition: 'LOST LETTER 06 · NIGHT SORTING',
+    title: 'Rain-speckled night postscript',
+    stampLabel: 'NIGHT\nPOST',
+    stampTone: 'moss',
+    greeting: 'Good evening, reader,',
+    body: 'The late bag always holds one unaddressed parcel smelling faintly of rain and buttered toast. Whenever the directory feels dark, follow the scent of warm paper straight back home.',
+    signoff: '— Shelf B, THREADPOST',
+  },
+];
+
 function safeDecode(value: string): { value: string; valid: boolean } {
   try {
     return { value: decodeURIComponent(value), valid: true };
@@ -210,14 +287,16 @@ function tokenSimilarity(missing: string, route: RouteRecord): number {
   return Math.max(0, Math.min(1, Math.max(...slugScores) + prefixBonus - routeDepthPenalty));
 }
 
-function addressCopy(hash: number, suggestion: RouteSuggestion | undefined): Pick<RecoveryResult, 'dialogue' | 'stamp' | 'clue' | 'envelope'> {
+function addressCopy(hash: number, suggestion: RouteSuggestion | undefined): Pick<RecoveryResult, 'dialogue' | 'stamp' | 'clue' | 'envelope' | 'lostLetter'> {
   const envelope = hash % 3;
+  const lostLetter = LOST_LETTERS[hash % LOST_LETTERS.length];
   if (suggestion) {
     return {
       envelope,
       dialogue: DIALOGUES[hash % DIALOGUES.length],
       stamp: STAMPS[hash % STAMPS.length],
       clue: `The last line looks close to ${suggestion.route.path} (${suggestion.route.title}). The full address is on the route card.`,
+      lostLetter,
     };
   }
   return {
@@ -225,6 +304,7 @@ function addressCopy(hash: number, suggestion: RouteSuggestion | undefined): Pic
     dialogue: DIALOGUES[hash % DIALOGUES.length],
     stamp: STAMPS[hash % STAMPS.length],
     clue: 'No readable forwarding note came with this letter. The route book below lists every real destination.',
+    lostLetter,
   };
 }
 

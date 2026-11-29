@@ -4,15 +4,15 @@
 
 **[Try the live 404 experience](https://threadpost-404.rajpurohitmanthan5.workers.dev/galery)** · [Visit the post office](https://threadpost-404.rajpurohitmanthan5.workers.dev/) · [Submission story](submission/SUBMISSION.md)
 
-![The real production 404 and Pip’s illustrated route desk](artifacts/screenshots/finale/hero-desktop.png)
+![THREADPOST — The Pocket Post Office preview card](public/images/threadpost-og-preview.png)
 
-*A real missing route, a careful guess, and a delivery the visitor chooses. [See the 390px mobile capture](artifacts/screenshots/finale/mobile-after.png).*
+*Candidate competition finale (`feat/competition-finale`): [Hero on 1440px desktop](artifacts/screenshots/competition-after/desktop-1440-hero.png) · [360px mobile above-the-fold recovery](artifacts/screenshots/competition-after/mobile-360-fold.png) · [Completed keepsake postcard](artifacts/screenshots/competition-after/desktop-1440-postcard.png).*
 
-THREADPOST is a tiny post office inside the web. When a visitor reaches an address that does not exist, Pip — a friendly spider postal worker — holds the undelivered letter, checks it against a real route book, and offers a way home. A visitor can inspect the envelope, choose a real destination, reconnect the silk thread, and open the completed delivery.
+THREADPOST is a tiny post office inside the web. When a visitor reaches an address that does not exist, Pip — a friendly spider postal worker — holds the undelivered letter, surfaces a compact forwarding slip right in the hero when a real match or moved-address alias exists, and shows an illustrated six-stop route map. Curious visitors can open the envelope to uncover one of six original notes in **Pip’s Lost Letter Collection** (determined locally from the missing pathname), choose any of the six real destinations, watch Pip mend the silk thread, and receive a **collectible delivery postcard** with a path-derived postmark and copyable keepsake note.
 
 The project follows haX.baby’s **Cute — The Pocket Post Office** theme. Its visual language uses butter paper, strawberry ink, chocolate lettering, sage map details, scalloped stamps, and original SVG illustrations.
 
-Open `/galery` to see a genuine HTTP 404 with a suggested route to `/gallery/`. Open `/random-invented-address` to see the honest no-match state. Home and the route book remain available without using the optional delivery interaction.
+Open `/galery` to see a genuine HTTP 404 with a hero forwarding slip to `/gallery/`. Open `/letters/first-delivery` to see an explicit moved-address forwarding slip to `/archive/first-delivery/`. Open `/an-original-invented-missing-address` or `/random-invented-address` to see the honest no-match state. Home and the route book remain available without using the optional delivery interaction.
 
 ## Run it locally
 
@@ -58,23 +58,24 @@ npm run lighthouse
 
 The unit tests cover normalization, aliases, typo suggestions, confidence filtering, deterministic output, and malformed or adversarial paths. HTTP tests check response status and custom 404 content. Playwright checks real routes, missing route status, reloads, keyboard delivery, reset/replay, JavaScript-disabled Home recovery, reduced motion, mobile overflow, browser errors, and automated accessibility rules. The Lighthouse script measures the 360 × 800 mobile 404 view at `/galery` and writes `artifacts/lighthouse-404.json`.
 
-### Verified release results
+### Candidate verification (`feat/competition-finale`) and production status
 
-Production verification on 29 November 2026, before this presentation package: the existing **threadpost-404** Worker at [threadpost-404.rajpurohitmanthan5.workers.dev](https://threadpost-404.rajpurohitmanthan5.workers.dev) served main commit **f387c9d8b7ff515404ebfbe326002430b718dc38** as active Worker version **ae711659** with 100% traffic. The application code in that documentation-only merge came from verified app release **fb56706fbd350cdaa2ee2251b3c2b839316353c2**. A later documentation merge may receive a new Worker version without changing the application.
+The current live Worker at [threadpost-404.rajpurohitmanthan5.workers.dev](https://threadpost-404.rajpurohitmanthan5.workers.dev) serves `main` (`ff68ce010e00583613f882d450731101f2968cb6`, with verified application code `fb56706fbd350cdaa2ee2251b3c2b839316353c2`) until the `feat/competition-finale` pull request is reviewed, merged, and deployed.
 
-- Pre-merge verification of source commit **6faa25823fc5712c774f9ff1f79764e1b8cd6086**: **npm test** — 15 passed; **npm run build** — TypeScript check and Vite production build passed; **npm run test:e2e** — 17 passed.
-- **npm run smoke:production** against the deployed Worker version above — 33 passed, 0 failed. All six real destinations returned HTTP 200. **/galery**, **/aboutt**, **/letters/first-delivery**, an invented address, and a deeply nested missing address returned genuine HTTP 404 responses. Typo and archive recovery, the honest no-match state, **/robots.txt** plain text, and required security headers passed.
-- Focused production browser acceptance against that version — 39 passed, 0 failed. All six selected destinations matched the delivery; in-transit and completed messages were correct; the earned path-derived postmark appeared only on completion; destination changes, reset cancellation, replay, and re-delivery passed.
-- Responsive and accessibility checks passed at 360, 390, 430, 1024, and 1440 pixels. Keyboard operation, envelope **aria-expanded**, reduced motion, and axe WCAG 2.0 A/AA, 2.1 A/AA, and 2.2 AA checks passed with no violations.
-- The browser logged only expected notices for genuine 404 documents. There were no unexpected console errors, uncaught page errors, failed requests, or failed stylesheet, script, image, or font responses.
-- A fresh Lighthouse audit of the **public** `/galery` 404 at 360 × 800 on 29 November recorded Performance **100**, Accessibility **100**, Best Practices **96**, SEO **92**. [Production summary](artifacts/lighthouse-production-404-summary.json). A score of 100 in an automated audit does not establish full WCAG compliance.
+Verification run on `feat/competition-finale` against the built `dist/` preview:
 
-The earlier tracked [artifacts/lighthouse-404.json](artifacts/lighthouse-404.json) is a local preview run at http://127.0.0.1:4173/galery (360 × 800 mobile). It records Performance 100, Accessibility 100, Best Practices 96, and SEO 91; the fresh public-site run is summarized above.
+- **npm test** — **16 passed**, 0 failed (including unit tests for `LOST_LETTERS`, determinism across visits, and HTTP preview `GET`/`HEAD` 404 behavior).
+- **npm run build** — TypeScript (`tsc --noEmit`) and Vite production build passed.
+- **npm run test:e2e** — **20 passed**, 0 failed: checks all 6 real routes (`200`), shallow/nested missing routes (`404`), above-the-fold hero forwarding slip & Home link at `360×800` and `390×844`, all 6 map destinations across `360, 390, 430, 768, 1024, 1440px`, Lost Letter Collection determinism & variation, transit vs. completion postcard & safe copyable keepsake note, keyboard operation, reduced motion, no-JS recovery, XSS/malformed encoding safety, and zero axe violations across WCAG 2.0/2.1/2.2 A/AA rules (not a claim of full WCAG conformance).
+- **Preview smoke suite** (`PRODUCTION_URL=http://127.0.0.1:4173 npm run smoke:production`) — **33 passed**, 0 failed.
+- **Mobile Lighthouse** (`npm run lighthouse` on local preview `/galery` at `360×800`) — Performance **100**, Accessibility **100**, Best Practices **96**, SEO **92** ([report](artifacts/lighthouse-404.json); the genuine HTTP 404 causes the expected SEO status and console audit deductions).
 
-The final production screenshots show before, during, and after Gallery delivery at 1440px desktop and 390px mobile. The earlier baseline captures are retained for history.
+Earlier baseline production verification on 29 November 2026 (`ff68ce010e00583613f882d450731101f2968cb6` / app release `fb56706fbd350cdaa2ee2251b3c2b839316353c2`) passed 15/15 Node tests, 17/17 Playwright tests, 33/33 production smoke checks, 39/39 browser interaction checks, and mobile Lighthouse `100 / 100 / 96 / 92` ([production summary](artifacts/lighthouse-production-404-summary.json)).
 
-- [Desktop before](artifacts/screenshots/finale/desktop-before.png) · [during](artifacts/screenshots/finale/desktop-during.png) · [after](artifacts/screenshots/finale/desktop-after.png)
-- [Mobile before](artifacts/screenshots/finale/mobile-before.png) · [during](artifacts/screenshots/finale/mobile-during.png) · [after](artifacts/screenshots/finale/mobile-after.png)
+Before-and-after comparison captures:
+
+- **Before (`workers.dev` baseline):** [Desktop hero](artifacts/screenshots/competition-before/desktop-1440-hero.png) · [360px fold](artifacts/screenshots/competition-before/mobile-360-fold.png) · [390px fold](artifacts/screenshots/competition-before/mobile-390-fold.png)
+- **After (`feat/competition-finale` preview):** [Desktop hero](artifacts/screenshots/competition-after/desktop-1440-hero.png) · [Postcard & Lost Letter](artifacts/screenshots/competition-after/desktop-1440-postcard.png) · [360px fold](artifacts/screenshots/competition-after/mobile-360-fold.png) · [360px postcard](artifacts/screenshots/competition-after/mobile-360-postcard.png) · [390px alias fold](artifacts/screenshots/competition-after/mobile-390-alias-fold.png) · [390px unknown fold](artifacts/screenshots/competition-after/mobile-390-unknown-fold.png)
 
 ## Deploy to Cloudflare Workers
 
@@ -125,23 +126,23 @@ The recovery controls are native links, buttons, and a labeled search input. The
 
 ## Asset credits
 
-Pip, the postmark, the map, the stamps, and all postal illustrations are original inline SVG, SVG files, and CSS shapes created for this project. The site uses system font stacks and no external image or font service.
+Pip, the postmark, the map, the stamps, the 1200×630 Open Graph preview image (`public/images/threadpost-og-preview.png`), and all postal illustrations are original inline SVG, SVG files, PNG compositions of those assets, and CSS shapes created for this project. The site uses system font stacks and no external image or font service. Development/test dependencies (`vite`, `typescript`, `@playwright/test`, `@axe-core/playwright`, `lighthouse`, `chrome-launcher`) are listed in `package.json` and locked in `package-lock.json`.
 
 ## AI assistance disclosure
 
-ChatGPT assisted with ideation, concept refinement, and prompts. Codex assisted with code implementation, regression tests, copy refinement, documentation, and production QA. The code and original SVG artwork were created for THREADPOST in this repository with AI assistance. The public Git history currently records contributions under the project owner’s account; confirm the registered team roster before submission and credit any teammate work only when its contribution is verified. The deployed site makes no AI service calls. No third-party templates, remote generated assets, or paid resources are used. [Full disclosure](submission/AI_DISCLOSURE.md).
+ChatGPT assisted with ideation, concept refinement, and prompts. Codex assisted with earlier implementation, regression tests, copy refinement, documentation, and production QA. Antigravity (using Gemini models) assisted with the `feat/competition-finale` UI/UX refinement (mobile hero forwarding slip, 6-stop illustrated map alignment, Pip’s Lost Letter Collection, collectible completion postcard, Open Graph card, regression tests, and presentation updates). The deployed site makes no AI service calls, and no third-party templates, external images, or paid resources are used. [Full disclosure](submission/AI_DISCLOSURE.md).
 
 ## Submission description
 
-**THREADPOST — Even broken links deserve a second delivery.** A pocket post office for the World Wide Web, run by Pip, an original illustrated spider. When a page is missing, visitors can see the returned address, inspect the letter for a clue, compare it with real site routes, and choose whether Pip should reconnect the thread. Unknown paths stay honest; Home and the directory always work. The custom document is served with HTTP 404, even on deeply nested routes.
+**THREADPOST — Even broken links deserve a second delivery.** A pocket post office for the World Wide Web, run by Pip, an original illustrated spider. When a page is missing, visitors see the returned address, an immediate hero forwarding slip when a real match or moved page exists (and honest no-match messaging when none exists), and an illustrated six-stop route map. Opening the envelope uncovers one of six original notes in Pip’s Lost Letter Collection, and choosing any real destination sends Pip across the silk thread to stamp a collectible delivery postcard. The custom document is served with genuine HTTP 404, even on deeply nested routes.
 
 ## 60-second demonstration
 
-[Watch the real-site silent draft](submission/THREADPOST-silent-demo.mp4) (33 seconds; add narration and visible HTTP evidence for submission). The [timed script](submission/DEMO_SCRIPT.md) and [Ubuntu recording guide](submission/RECORDING_GUIDE.md) cover the final optional video.
+[Watch the updated silent browser walkthrough](submission/THREADPOST-silent-demo.mp4) (captured from the local `feat/competition-finale` preview build; silent and without browser DevTools chrome — re-record from the public `workers.dev` URL with voiceover and Network → Doc `404` evidence after merging and deploying). See the [timed 60-second script](submission/DEMO_SCRIPT.md), [Ubuntu recording guide](submission/RECORDING_GUIDE.md), and [launch posts](submission/LAUNCH_POSTS.md).
 
-1. Open `/galery` and point out the actual `404` response, returned address, and Pip’s counter.
-2. Open the envelope and show the forwarding clue for the real `/gallery/` route.
-3. Select **Reconnect the thread**. Show Pip moving across the map and the completion stamp appearing.
-4. Open the delivered page from its real link.
-5. Open `/random-invented-address` to show the honest no-match state, searchable directory, and always-visible Home route.
-6. Open `/deeply/nested/missing/address` and reload to show root-relative assets and the real 404 response.
+1. Open `/galery` and point out the actual `404` response, returned address, immediate hero forwarding slip, and Pip’s six-stop map.
+2. Open the envelope to reveal Pip’s deterministic Lost Letter card and forwarding clue for `/gallery/`.
+3. Select **Reconnect the thread**. Show Pip moving across the map and the collectible delivery postcard with its path-derived postmark and keepsake copy button.
+4. Open the delivered page (`/gallery/`) from its real link.
+5. Open `/letters/first-delivery` and `/an-original-invented-missing-address` to show moved-address forwarding, honest no-match behavior, a different Lost Letter card, searchable route book, and keyboard navigation.
+6. Open `/deeply/nested/missing/address` and reload while showing DevTools **Network → Doc** `404`.

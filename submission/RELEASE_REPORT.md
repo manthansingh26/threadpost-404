@@ -1,39 +1,36 @@
-# THREADPOST release report — 29 November 2026
+# THREADPOST release report — competition finale candidate
 
-## Production identity
+## Production and branch status
 
-- **Public URL:** https://threadpost-404.rajpurohitmanthan5.workers.dev/
+- **Public URL (preserved):** https://threadpost-404.rajpurohitmanthan5.workers.dev/
 - **Primary judge URL:** https://threadpost-404.rajpurohitmanthan5.workers.dev/galery
-- **Verified `main`/deployed source commit before the presentation PR:** `f387c9d8b7ff515404ebfbe326002430b718dc38` (documentation-only PR #4 merge)
-- **Worker version at that verification:** `ae711659`, Ready, 100% traffic when checked in Cloudflare deployments. If the presentation PR merges, use the dashboard and smoke test to update the final submission record; this version label is time-specific.
-- **Last verified application-code release and rollback reference:** `fb56706fbd350cdaa2ee2251b3c2b839316353c2` (Worker `a9f16709`). The subsequent PR #4 merge changed README only.
-- **Hosting:** Existing Cloudflare Worker `threadpost-404`, static assets from `dist/`, native `404-page` routing. No URL or configuration change in this release package.
+- **Current live `main` / deployed source commit (untouched):** `ff68ce010e00583613f882d450731101f2968cb6` (with verified application release `fb56706fbd350cdaa2ee2251b3c2b839316353c2`, rollback refs `rollback/verified-prod-source` and `rollback/verified-app-release`)
+- **Candidate branch (awaiting owner approval & merge):** `feat/competition-finale`
+- **Hosting:** Existing Cloudflare Worker `threadpost-404`, static assets from `dist/`, native `404-page` routing (`wrangler.jsonc` unchanged).
 
-## Observed gates
+## Observed candidate verification (`feat/competition-finale`)
 
 | Check | Result |
 | --- | --- |
-| `npm ci` | Completed, 140 packages installed from lockfile |
-| `npm run test:all` | 15/15 Node tests, TypeScript/Vite production build, 17/17 Playwright tests |
-| Public `npm run smoke:production` after PR #4 deployment | 33/33 pass, 0 fail |
-| Focused public browser interactions after PR #4 deployment | 39/39 pass, 0 fail |
-| Public `/galery` | HTTP 404; Gallery suggestion; original pathname retained |
-| All six real destinations | HTTP 200 in smoke suite |
-| Invented and nested missing routes | Genuine HTTP 404 in smoke suite |
-| Six viewport first-load captures | 360, 390, 430, 768, 1024, 1440px: HTTP 404 and no horizontal overflow |
-| Production mobile Lighthouse `/galery` | Performance 100; Accessibility 100; Best Practices 96; SEO 92 |
+| `npm test` (unit + preview HTTP `GET`/`HEAD`) | **16/16 pass**, 0 fail |
+| `npm run build` (`tsc --noEmit && vite build`) | **Pass** (`dist/` built cleanly, includes `dist/images/threadpost-og-preview.png`) |
+| `npm run test:e2e` (Playwright + axe-core) | **20/20 pass**, 0 fail |
+| Preview `npm run smoke:production` (`http://127.0.0.1:4173`) | **33/33 pass**, 0 fail |
+| Mobile above-the-fold recovery (`360×800`, `390×844`) | Hero forwarding slip + link + `Take the home route` verified within initial viewport |
+| Responsive layout (`360, 390, 430, 768, 1024, 1440px`) | HTTP 404, all 6 map destinations visible, zero horizontal overflow |
+| Preview mobile Lighthouse (`/galery` `360×800`) | Performance **100**, Accessibility **100**, Best Practices **96**, SEO **92** |
 
-Browser acceptance included transit/completion copy, postmark timing and fit, six destination targets, envelope state, reset and replay, cancellation, keyboard controls, reduced motion, and asset/console checks. Genuine 404 document notices in the browser console were expected; no unexpected console, page, request, or app asset errors were recorded. Axe’s tested WCAG A/AA rules reported zero violations; this does not establish complete WCAG conformance.
+All automated axe checks passed with zero violations on tested WCAG 2.0/2.1/2.2 A/AA rules (not a substitute for manual screen-reader evaluation). Genuine HTTP 404 document notices in the browser console are expected; zero unexpected console, page, request, or asset errors occurred.
 
-## Evidence and deliverables
+## Before-and-after evidence and submission deliverables
 
-- [Desktop before](../artifacts/screenshots/finale/desktop-before.png), [during](../artifacts/screenshots/finale/desktop-during.png), [after](../artifacts/screenshots/finale/desktop-after.png)
-- [Mobile before](../artifacts/screenshots/finale/mobile-before.png), [during](../artifacts/screenshots/finale/mobile-during.png), [after](../artifacts/screenshots/finale/mobile-after.png)
-- [Production Lighthouse summary](../artifacts/lighthouse-production-404-summary.json)
-- Submission files: [copy](SUBMISSION.md), [demo script](DEMO_SCRIPT.md), [recording guide](RECORDING_GUIDE.md), [judging report](JUDGING_REPORT.md), [AI disclosure](AI_DISCLOSURE.md), [morning checklist](FINAL_CHECKLIST.md), [silent MP4 draft](THREADPOST-silent-demo.mp4)
+- **Before (`workers.dev` live baseline):** [Desktop hero](../artifacts/screenshots/competition-before/desktop-1440-hero.png) · [360px fold](../artifacts/screenshots/competition-before/mobile-360-fold.png) · [390px fold](../artifacts/screenshots/competition-before/mobile-390-fold.png)
+- **After (`feat/competition-finale` preview):** [Desktop hero](../artifacts/screenshots/competition-after/desktop-1440-hero.png) · [Postcard & Lost Letter](../artifacts/screenshots/competition-after/desktop-1440-postcard.png) · [360px fold](../artifacts/screenshots/competition-after/mobile-360-fold.png) · [360px postcard](../artifacts/screenshots/competition-after/mobile-360-postcard.png) · [390px alias fold](../artifacts/screenshots/competition-after/mobile-390-alias-fold.png) · [390px unknown fold](../artifacts/screenshots/competition-after/mobile-390-unknown-fold.png)
+- **1200×630 Open Graph preview card:** [threadpost-og-preview.png](../public/images/threadpost-og-preview.png)
+- **Lighthouse JSON:** [artifacts/lighthouse-404.json](../artifacts/lighthouse-404.json)
+- **Submission suite:** [SUBMISSION.md](SUBMISSION.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md), [RECORDING_GUIDE.md](RECORDING_GUIDE.md), [JUDGING_REPORT.md](JUDGING_REPORT.md), [AI_DISCLOSURE.md](AI_DISCLOSURE.md), [LAUNCH_POSTS.md](LAUNCH_POSTS.md), [FINAL_CHECKLIST.md](FINAL_CHECKLIST.md), [THREADPOST-silent-demo.mp4](THREADPOST-silent-demo.mp4)
 
-## Video and release boundary
+## Remaining release and demo boundaries
 
-A **33.48-second silent MP4 draft** was recorded from the real production site. It is not a finished 60-second narrated submission video and does not visually show DevTools status; the script and Ubuntu recording guide cover those missing parts. The final presentation package is being prepared on a separate branch; it is not described as deployed until its PR is merged and the Worker is reverified. The owner must explicitly approve and submit the entry after the official form opens.
-
-**Open issues:** The mobile first screen shows Home but places the specific suggested destination below the fold; the illustrated map labels four of six stops, while all six route cards and functional delivery targets are correct. These are judging deductions, not release-blocking failures. No application redesign or unreviewed code change was made.
+- `feat/competition-finale` has **not** been merged to `main` or deployed to `workers.dev`; live production continues serving the verified `ff68ce0` release until owner approval.
+- `submission/THREADPOST-silent-demo.mp4` (47.32s, 1440×900) is a silent browser capture from the local `127.0.0.1:4173` candidate preview without DevTools chrome. After merging and deploying, record narration and DevTools **Network → Doc** `404` status against the live `workers.dev` URL if submitting a video.

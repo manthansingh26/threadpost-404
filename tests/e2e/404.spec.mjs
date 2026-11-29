@@ -327,3 +327,110 @@ test('the home route works when JavaScript is disabled', async ({ browser }) => 
   expect(homeResponse?.status()).toBe(200);
   await context.close();
 });
+
+test('mobile first screen shows hero forwarding slip and Home without scrolling at 360x800 and 390x844', async ({ browser }) => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+
+    await page.goto('/galery');
+    const slip = page.locator('#hero-forwarding-slip');
+    const slipLink = slip.locator('a.hero-slip-link');
+    const homeButton = page.locator('a.home-button');
+    await expect(slip).toBeVisible();
+    await expect(slip).toContainText('Stamp Gallery');
+    await expect(slipLink).toHaveAttribute('href', '/gallery/');
+    await expect(homeButton).toBeVisible();
+
+    const slipBox = await slip.boundingBox();
+    const linkBox = await slipLink.boundingBox();
+    const homeBox = await homeButton.boundingBox();
+    expect(slipBox).not.toBeNull();
+    expect(linkBox).not.toBeNull();
+    expect(homeBox).not.toBeNull();
+    expect((linkBox?.y ?? 9999) + (linkBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+    expect((homeBox?.y ?? 9999) + (homeBox?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+
+    await page.goto('/letters/first-delivery');
+    await expect(slip).toContainText('moved');
+    await expect(slipLink).toHaveAttribute('href', '/archive/first-delivery/');
+
+    await page.goto('/an-original-invented-missing-address');
+    await expect(slip).toHaveAttribute('data-kind', 'unknown');
+    await expect(slip).toContainText('No matching address');
+    await expect(slipLink).toHaveAttribute('href', '#route-book-title');
+
+    await context.close();
+  }
+});
+
+test('map represents all six destinations cleanly across mobile and desktop widths', async ({ browser }) => {
+  for (const width of [360, 390, 430, 768, 1024, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 850 } });
+    const page = await context.newPage();
+    const response = await page.goto('/galery');
+    expect(response?.status()).toBe(404);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.locator('#map-stops-strip .map-stop-chip')).toHaveCount(6);
+    await expect(page.locator('.map-destination-labels text')).toHaveCount(6);
+    await expect(page.locator('.map-destination-labels')).toBeVisible();
+    await context.close();
+  }
+});
+
+test('lost letter collection stays consistent per path, varies across paths, and enhances completion postcard safely', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  await page.goto('/galery');
+  await page.locator('#inspect-envelope').click();
+  const firstCardTitle = await page.locator('#envelope-clue .lost-letter-title').textContent();
+  expect(firstCardTitle?.trim().length).toBeGreaterThan(5);
+
+  await page.reload();
+  await page.locator('#inspect-envelope').click();
+  await expect(page.locator('#envelope-clue .lost-letter-title')).toHaveText(firstCardTitle ?? '');
+
+  await page.goto('/an-original-invented-missing-address');
+  await page.locator('#inspect-envelope').click();
+  const secondCardTitle = await page.locator('#envelope-clue .lost-letter-title').textContent();
+  expect(secondCardTitle).not.toBe(firstCardTitle);
+
+  await page.locator('.destination-option[data-path="/about/"]').click();
+  await page.locator('#deliver-button').click();
+
+  await expect(page.locator('#postcard-keepsake')).toBeHidden();
+  await expect(page.locator('#share-postcard')).toBeHidden();
+  await expect(page.locator('#postcard-status-pill')).toHaveText('IN TRANSIT');
+
+  await expect(page.locator('#delivery-outcome.is-stamped')).toBeVisible();
+  await expect(page.locator('#postcard-status-pill')).toHaveText('DELIVERED · THREAD MENDED');
+  await expect(page.locator('#postcard-keepsake')).toBeVisible();
+  await expect(page.locator('#postcard-destination-chip')).toContainText('About Pip (/about/)');
+  await expect(page.locator('#share-postcard')).toBeVisible();
+
+  await page.locator('#share-postcard').click();
+  await expect(page.locator('#share-feedback')).toBeVisible();
+  const copiedOrDisplayed = await page.locator('#share-feedback').textContent();
+  expect(copiedOrDisplayed).toBeTruthy();
+
+  const clipboardText = await page.evaluate(async () => {
+    try {
+      return await navigator.clipboard.readText();
+    } catch {
+      return null;
+    }
+  });
+  if (clipboardText) {
+    expect(clipboardText).toContain('About Pip');
+    expect(clipboardText).toContain('https://threadpost-404.rajpurohitmanthan5.workers.dev/galery');
+    expect(clipboardText).not.toContain('an-original-invented-missing-address');
+  }
+
+  await page.locator('.destination-option[data-path="/contact/"]').click();
+  await expect(page.locator('#delivery-outcome')).toBeHidden();
+  await expect(page.locator('#postcard-keepsake')).toBeHidden();
+
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+});

@@ -10,6 +10,14 @@
     <meta property="og:title" content="The address missed the post — THREADPOST" />
     <meta property="og:description" content="Help Pip reconnect this missing page to a real destination." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://threadpost-404.rajpurohitmanthan5.workers.dev/images/threadpost-og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="THREADPOST — Even broken links deserve a second delivery. Pip the postal spider beside the pocket post office route map." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The address missed the post — THREADPOST" />
+    <meta name="twitter:description" content="Even broken links deserve a second delivery." />
+    <meta name="twitter:image" content="https://threadpost-404.rajpurohitmanthan5.workers.dev/images/threadpost-og-preview.png" />
     <link rel="icon" href="/images/postmark-6568457e.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <title>404 — The address missed the post | THREADPOST</title>
@@ -45,7 +53,15 @@
               <code id="full-address">your requested address</code>
             </details>
           </div>
-          <a class="button button-primary home-button" href="/">Take the home route <span aria-hidden="true">↗</span></a>
+          <aside class="hero-forwarding-slip" id="hero-forwarding-slip" aria-label="Address forwarding check">
+            <p class="hero-slip-kicker">ROUTE BOOK CHECK</p>
+            <p class="hero-slip-heading">Home and all six real stops remain open below.</p>
+            <a class="hero-slip-link" href="#route-book-title">Browse the route book <span aria-hidden="true">↓</span></a>
+          </aside>
+          <div class="hero-recovery-actions">
+            <a class="button button-primary home-button" href="/">Take the home route <span aria-hidden="true">↗</span></a>
+            <a class="quiet-link route-book-jump" href="#route-book-title">Route book <span aria-hidden="true">↓</span></a>
+          </div>
           <p class="micro-note">No need to wait for Pip. Home is always open.</p>
         </div>
 
@@ -57,23 +73,30 @@
             </div>
             <span class="counter-number" aria-label="Counter number four">No. 04</span>
           </div>
-          <div class="map-scene" id="map-scene" role="group" aria-label="Illustrated delivery map showing real site destinations">
-            <svg class="delivery-map" viewBox="0 0 920 360" role="img" aria-labelledby="map-title map-desc" preserveAspectRatio="xMidYMid meet">
-              <title id="map-title">Pip’s little route map</title>
-              <desc id="map-desc">A hand-drawn map connects the post office, stamp gallery, letter archive, first delivery, About Pip, and project notes.</desc>
+          <div class="map-scene" id="map-scene" role="group" aria-label="Illustrated delivery map showing all six real site destinations">
+            <svg class="delivery-map" viewBox="0 0 920 400" role="img" aria-labelledby="map-title map-desc" preserveAspectRatio="xMidYMid meet">
+              <title id="map-title">Pip’s six-stop postal route map</title>
+              <desc id="map-desc">A hand-drawn map connects all six real THREADPOST stops: The Post Office, Stamp Gallery, Letter Archive with its attached First Delivery reading wing, About Pip, and Project Notes.</desc>
               <defs>
                 <pattern id="map-paper" width="15" height="15" patternUnits="userSpaceOnUse">
                   <circle cx="2" cy="3" r=".7" fill="#8f6d3c" opacity=".13" />
                   <circle cx="11" cy="10" r=".55" fill="#8f6d3c" opacity=".11" />
                 </pattern>
               </defs>
-              <rect width="920" height="360" fill="#f8edca" />
-              <rect width="920" height="360" fill="url(#map-paper)" />
-              <path d="M0 263c128-73 199 20 303-14 105-34 145-104 250-78 93 22 162 111 367 43v146H0Z" fill="#d8dfba" />
-              <path d="M0 296c144-57 232 43 356 12 122-31 180-63 292-39 98 21 150 64 272 26v65H0Z" fill="#c7d0a5" opacity=".76" />
-              <path class="map-thread map-thread-broken" d="M98 225C183 125 268 290 377 182S548 103 600 207s121 45 220-100" />
-              <path class="map-thread map-thread-repaired" d="M98 225C183 125 268 290 377 182S548 103 600 207s121 45 220-100" />
-              <g class="map-post-office" transform="translate(48 68)">
+              <rect width="920" height="400" fill="#f8edca" />
+              <rect width="920" height="400" fill="url(#map-paper)" />
+              <path d="M0 286c128-68 199 18 303-14 105-32 145-96 250-72 93 20 162 102 367 39v161H0Z" fill="#d8dfba" />
+              <path d="M0 322c144-52 232 40 356 12 122-28 180-58 292-36 98 19 150 58 272 24v78H0Z" fill="#c7d0a5" opacity=".76" />
+
+              <!-- Walkway joining Letter Archive (03) to its First Delivery reading wing (04) -->
+              <path d="M492 146c22 6 42 18 64 38" fill="none" stroke="#9d8159" stroke-width="5" stroke-dasharray="4 5" stroke-linecap="round" opacity=".65" />
+
+              <!-- Silk delivery thread connecting all 6 stops -->
+              <path class="map-thread map-thread-broken" d="M116 224C165 202 210 308 278 294C348 278 376 150 452 162C508 171 526 232 582 226C642 219 666 152 734 174C782 190 790 296 822 304" />
+              <path class="map-thread map-thread-repaired" d="M116 224C165 202 210 308 278 294C348 278 376 150 452 162C508 171 526 232 582 226C642 219 666 152 734 174C782 190 790 296 822 304" />
+
+              <!-- 01 The Post Office (/) -->
+              <g class="map-post-office" transform="translate(62 84)">
                 <path d="M0 62 54 20l55 42v74H0Z" fill="#f7f0d8" stroke="#704334" stroke-width="4" stroke-linejoin="round" />
                 <path d="m-7 64 61-49 61 49" fill="none" stroke="#bd4c46" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
                 <rect x="44" y="84" width="23" height="52" rx="11" fill="#d5b276" stroke="#704334" stroke-width="3" />
@@ -82,42 +105,101 @@
                 <circle cx="95" cy="26" r="17" fill="#bd4c46" />
                 <path d="M95 16v20M85 26h20" stroke="#f8edca" stroke-width="3" stroke-linecap="round" />
               </g>
-              <g class="map-gallery" transform="translate(262 187)">
+
+              <!-- 02 Stamp Gallery (/gallery/) -->
+              <g class="map-gallery" transform="translate(228 214)">
                 <path d="M0 30 49 0l49 30v49H0Z" fill="#fbf2d7" stroke="#704334" stroke-width="4" stroke-linejoin="round" />
                 <path d="M-7 31 49-5l56 36" fill="none" stroke="#bd4c46" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
                 <rect x="12" y="43" width="20" height="22" fill="#e9c66d" stroke="#704334" stroke-width="3" />
                 <rect x="61" y="42" width="20" height="37" rx="10" fill="#d3d8b1" stroke="#704334" stroke-width="3" />
               </g>
-              <g class="map-archive" transform="translate(485 72)">
+
+              <!-- 03 Letter Archive (/archive/) -->
+              <g class="map-archive" transform="translate(404 72)">
                 <path d="M0 12h92v78H0z" fill="#f9f0d4" stroke="#704334" stroke-width="4" />
                 <path d="M-7 12 12-2h72l16 14" fill="#d8b56f" stroke="#704334" stroke-width="4" stroke-linejoin="round" />
                 <path d="M18 33h54M18 49h54M18 65h38" stroke="#bd4c46" stroke-width="4" stroke-linecap="round" />
                 <circle cx="73" cy="75" r="8" fill="#a6ae84" />
               </g>
-              <g class="map-house" transform="translate(695 202)">
-                <path d="M0 49 48 10l49 39v70H0Z" fill="#f8f0d5" stroke="#704334" stroke-width="4" stroke-linejoin="round" />
-                <path d="m-7 50 55-47 56 47" fill="none" stroke="#bd4c46" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-                <rect x="39" y="74" width="23" height="45" fill="#d5b276" stroke="#704334" stroke-width="3" />
-                <circle cx="57" cy="94" r="2" fill="#704334" />
-                <rect x="11" y="65" width="18" height="18" fill="#dce2bf" stroke="#704334" stroke-width="3" />
-                <rect x="70" y="65" width="18" height="18" fill="#dce2bf" stroke="#704334" stroke-width="3" />
+
+              <!-- 04 The First Delivery (/archive/first-delivery/) — Archive Reading Wing -->
+              <g class="map-first-delivery" transform="translate(542 152)">
+                <rect x="0" y="18" width="76" height="54" rx="4" fill="#fbf3da" stroke="#704334" stroke-width="3.5" />
+                <path d="M-6 19 38 -3l44 22" fill="#d5ddb8" stroke="#704334" stroke-width="3.5" stroke-linejoin="round" />
+                <rect x="18" y="34" width="40" height="25" rx="2" fill="#f5e3af" stroke="#704334" stroke-width="2.5" />
+                <path d="m18 35 20 14 20-14" fill="none" stroke="#bd4c46" stroke-width="2.5" stroke-linejoin="round" />
               </g>
+
+              <!-- 05 About Pip (/about/) -->
+              <g class="map-house" transform="translate(686 64)">
+                <path d="M0 44 45 9l46 35v64H0Z" fill="#f8f0d5" stroke="#704334" stroke-width="4" stroke-linejoin="round" />
+                <path d="m-7 45 52-43 52 43" fill="none" stroke="#bd4c46" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="36" y="66" width="21" height="42" fill="#d5b276" stroke="#704334" stroke-width="3" />
+                <circle cx="52" cy="86" r="2" fill="#704334" />
+                <rect x="10" y="58" width="16" height="16" fill="#dce2bf" stroke="#704334" stroke-width="3" />
+                <rect x="65" y="58" width="16" height="16" fill="#dce2bf" stroke="#704334" stroke-width="3" />
+              </g>
+
+              <!-- 06 Project Notes (/contact/) -->
+              <g class="map-notes-kiosk" transform="translate(788 216)">
+                <path d="M16 58v28M60 58v28" stroke="#704334" stroke-width="4.5" stroke-linecap="round" />
+                <rect x="6" y="14" width="64" height="50" rx="4" fill="#fbf3da" stroke="#704334" stroke-width="3.5" />
+                <path d="M0 14 38-2l38 16" fill="none" stroke="#bd4c46" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M18 30h40M18 41h32M18 52h22" stroke="#704334" stroke-width="3" stroke-linecap="round" />
+                <circle cx="56" cy="50" r="5" fill="#e8c96e" stroke="#bd4c46" stroke-width="2" />
+              </g>
+
               <g class="map-flower" fill="#bd4c46">
-                <circle cx="167" cy="293" r="5" /><circle cx="175" cy="286" r="5" /><circle cx="183" cy="293" r="5" /><circle cx="175" cy="300" r="5" /><circle cx="175" cy="293" r="3" fill="#e8c96e" />
-                <circle cx="598" cy="307" r="5" /><circle cx="606" cy="300" r="5" /><circle cx="614" cy="307" r="5" /><circle cx="606" cy="314" r="5" /><circle cx="606" cy="307" r="3" fill="#e8c96e" />
+                <circle cx="165" cy="342" r="5" /><circle cx="173" cy="335" r="5" /><circle cx="181" cy="342" r="5" /><circle cx="173" cy="349" r="5" /><circle cx="173" cy="342" r="3" fill="#e8c96e" />
+                <circle cx="668" cy="340" r="5" /><circle cx="676" cy="333" r="5" /><circle cx="684" cy="340" r="5" /><circle cx="676" cy="347" r="5" /><circle cx="676" cy="340" r="3" fill="#e8c96e" />
               </g>
-              <g class="map-destination-labels" fill="#694334" font-family="Georgia, serif" font-size="14" font-style="italic">
-                <text x="47" y="53">post office</text><text x="270" y="175">stamp gallery</text><text x="493" y="58">letter archive</text><text x="702" y="194">About Pip</text>
+
+              <!-- Crisp parchment signposts for all 6 destinations -->
+              <g class="map-destination-labels" font-family="Georgia, serif" font-size="14.5" font-style="italic" text-anchor="middle">
+                <g transform="translate(116 42)">
+                  <rect x="-76" y="-16" width="152" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">01 · Post Office</text>
+                </g>
+                <g transform="translate(278 338)">
+                  <rect x="-82" y="-16" width="164" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">02 · Stamp Gallery</text>
+                </g>
+                <g transform="translate(450 38)">
+                  <rect x="-82" y="-16" width="164" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">03 · Letter Archive</text>
+                </g>
+                <g transform="translate(580 282)">
+                  <rect x="-95" y="-16" width="190" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">04 · First Delivery (wing)</text>
+                </g>
+                <g transform="translate(731 36)">
+                  <rect x="-68" y="-16" width="136" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">05 · About Pip</text>
+                </g>
+                <g transform="translate(822 350)">
+                  <rect x="-78" y="-16" width="156" height="27" rx="13" fill="#fff8e2" stroke="#9e774d" stroke-width="1.3" />
+                  <text y="3" fill="#4f3326">06 · Project Notes</text>
+                </g>
               </g>
             </svg>
             <div class="map-pin pin-home" aria-hidden="true"><span></span></div>
             <div class="map-pin pin-gallery" aria-hidden="true"><span></span></div>
             <div class="map-pin pin-archive" aria-hidden="true"><span></span></div>
-            <div class="map-pin pin-homepage" aria-hidden="true"><span></span></div>
+            <div class="map-pin pin-first-delivery" aria-hidden="true"><span></span></div>
+            <div class="map-pin pin-about" aria-hidden="true"><span></span></div>
+            <div class="map-pin pin-contact" aria-hidden="true"><span></span></div>
             <img class="pip-figure" id="pip-figure" src="/images/pip-d6746059.svg" alt="Pip, a friendly little spider postal worker wearing a strawberry-red cap and carrying a letter satchel." width="144" height="160" />
             <div class="map-legend" aria-hidden="true"><span><i></i> real pages</span><span class="legend-thread"><i></i> thread to mend</span></div>
           </div>
-          <p class="scene-footer"><span class="postmark" aria-hidden="true">TP</span><span>Every stop on this map is a real page.</span><span class="scene-issue">FIELD NOTE 04 · WEB ROUTE</span></p>
+          <ol class="map-stops-strip" id="map-stops-strip" aria-label="Map key for all six real destinations">
+            <li class="map-stop-chip" data-map-route="/"><span>01</span> The Post Office</li>
+            <li class="map-stop-chip" data-map-route="/gallery/"><span>02</span> Stamp Gallery</li>
+            <li class="map-stop-chip" data-map-route="/archive/"><span>03</span> Letter Archive</li>
+            <li class="map-stop-chip" data-map-route="/archive/first-delivery/"><span>04</span> First Delivery <em>(Archive wing)</em></li>
+            <li class="map-stop-chip" data-map-route="/about/"><span>05</span> About Pip</li>
+            <li class="map-stop-chip" data-map-route="/contact/"><span>06</span> Project Notes</li>
+          </ol>
+          <p class="scene-footer"><span class="postmark" aria-hidden="true">TP</span><span>Every stop on this map is a real page — First Delivery sits in the Archive wing.</span><span class="scene-issue">FIELD NOTE 04 · WEB ROUTE</span></p>
         </section>
       </section>
 
@@ -128,7 +210,11 @@
           <p class="delivery-intro" id="delivery-explanation">Choose a real stop on the map. If an address looks familiar, Pip will put it at the top of the list.</p>
           <div class="envelope" id="envelope" data-envelope="0">
             <div class="envelope-back" aria-hidden="true"></div>
-            <div class="envelope-letter" aria-hidden="true"><span>one small clue</span><b>✳</b></div>
+            <div class="envelope-letter" aria-hidden="true">
+              <span class="envelope-letter-edition" id="envelope-letter-edition">LOST LETTER</span>
+              <b id="envelope-letter-mark">✳</b>
+              <span class="envelope-letter-stamp" id="envelope-letter-stamp">POST</span>
+            </div>
             <div class="envelope-front" aria-hidden="true">
               <svg viewBox="0 0 320 190" role="img" aria-label="Strawberry-red scalloped postage stamp">
                 <path d="M27 18h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13a8 8 0 0 1 16 0h13v13a8 8 0 0 1 0 16v13a8 8 0 0 1 0 16v13a8 8 0 0 1 0 16v13a8 8 0 0 1 0 16v13a8 8 0 0 1 0 16v13H27v-13a8 8 0 0 1 0-16v-13a8 8 0 0 1 0-16V93a8 8 0 0 1 0-16V61a8 8 0 0 1 0-16V32a8 8 0 0 1 0-14Z" fill="#bd4c46" />
@@ -142,7 +228,8 @@
             </div>
             <button class="envelope-inspect" id="inspect-envelope" type="button" aria-expanded="false" aria-controls="envelope-clue">Open the envelope</button>
           </div>
-          <p class="envelope-clue" id="envelope-clue" hidden></p>
+          <div class="envelope-clue" id="envelope-clue" hidden></div>
+          <p class="envelope-collection-note" id="envelope-collection-note">Every missing address holds a different keepsake note in Pip’s drawer.</p>
         </div>
 
         <div class="route-column">
@@ -164,9 +251,33 @@
             <button class="text-button reset-button" id="reset-delivery" type="button">Start again</button>
           </div>
           <div class="delivery-outcome" id="delivery-outcome" hidden aria-live="polite" aria-atomic="true">
-            <span class="completion-stamp" id="completion-stamp" aria-hidden="true">THREAD<br />MENDED</span>
-            <div class="outcome-copy"><p class="outcome-kicker">PIP HAS THE LETTER</p><p id="outcome-message">The delivery is ready.</p><a id="destination-link" class="outcome-link" href="/">Open the destination <span aria-hidden="true">↗</span></a></div>
-            <button class="text-button replay-button" id="replay-delivery" type="button">Replay the delivery</button>
+            <div class="postcard-header">
+              <div class="postcard-badges">
+                <span class="postcard-status-pill" id="postcard-status-pill">IN TRANSIT</span>
+                <span class="postcard-edition" id="postcard-edition" hidden></span>
+              </div>
+              <span class="completion-stamp" id="completion-stamp" aria-hidden="true">THREAD<br />MENDED</span>
+            </div>
+            <div class="postcard-keepsake" id="postcard-keepsake" hidden>
+              <div class="postcard-art-frame">
+                <img src="/images/pip-delivering-4f8c310f.svg" alt="" width="88" height="96" />
+                <span class="postcard-mini-stamp" id="postcard-mini-stamp">ROUTE<br />MENDED</span>
+              </div>
+              <div class="postcard-meta">
+                <p class="postcard-destination-chip" id="postcard-destination-chip"></p>
+                <p class="postcard-tagline">Even broken links deserve a second delivery.</p>
+              </div>
+            </div>
+            <div class="outcome-copy">
+              <p class="outcome-kicker" id="outcome-kicker">PIP HAS THE LETTER</p>
+              <p id="outcome-message">The delivery is ready.</p>
+              <div class="outcome-actions">
+                <a id="destination-link" class="outcome-link" href="/">Open the destination <span aria-hidden="true">↗</span></a>
+                <button class="text-button replay-button" id="replay-delivery" type="button">Replay the delivery</button>
+                <button class="text-button share-button" id="share-postcard" type="button" hidden>Copy keepsake note</button>
+              </div>
+              <p class="share-feedback" id="share-feedback" hidden></p>
+            </div>
           </div>
           <p class="sr-only" id="delivery-status" aria-live="polite" aria-atomic="true"></p>
         </div>

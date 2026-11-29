@@ -1,12 +1,11 @@
 # Submission morning checklist
 
-The official [submission window](https://hax.baby/hack404/problem) is **30 November 2026, 05:17–17:17 IST**. The owner must approve and submit the entry; this package has not submitted it.
+The official [submission window](https://hax.baby/hack404/problem) is **30 November 2026, 05:17–17:17 IST**. The owner must review/merge `feat/competition-finale`, verify the Cloudflare Worker deployment, and approve submission.
 
-- [ ] Open the final [public site](https://threadpost-404.rajpurohitmanthan5.workers.dev/) and [broken `/galery` URL](https://threadpost-404.rajpurohitmanthan5.workers.dev/galery) in a fresh browser.
-- [ ] In DevTools Network → Doc, reload `/galery` and a nested invented URL; confirm **HTTP 404**, correct custom page, and working Home link.
-- [ ] Check the [public repository](https://github.com/manthansingh26/threadpost-404), README, latest production commit, and any open presentation PR. If a PR merged after the release report was written, recheck Cloudflare Ready and rerun `npm run smoke:production`.
-- [ ] Confirm the actual registered team members in the haX.baby workspace. Credit only verified contributions.
-- [ ] Paste or adapt [submission copy](SUBMISSION.md) to the fields the dashboard actually shows. Confirm theme, live URL, broken link, project story, and source link.
-- [ ] If recording, follow [the 60-second script](DEMO_SCRIPT.md) and [recording guide](RECORDING_GUIDE.md); check that the public video link opens without login and has readable text and audible narration. A video is optional per the official rules.
-- [ ] Include original asset credits and the [AI disclosure](AI_DISCLOSURE.md), naming ChatGPT and Codex accurately.
-- [ ] Obtain the project owner’s explicit submission approval. Submit once per team inside the official window and save the confirmation/receipt.
+- [ ] Review and merge the `feat/competition-finale` pull request into `main` on GitHub (`manthansingh26/threadpost-404`).
+- [ ] Confirm Cloudflare Workers deploys `dist/` to `https://threadpost-404.rajpurohitmanthan5.workers.dev` (or run `npm ci && npm run build && npx --yes wrangler@4 deploy`).
+- [ ] Run `npm run smoke:production` against `https://threadpost-404.rajpurohitmanthan5.workers.dev` after deployment and confirm 33/33 pass.
+- [ ] In DevTools **Network → Doc**, reload `/galery` and `/an-original-invented-missing-address` and confirm genuine **HTTP 404** plus working Home and forwarding-slip links on mobile (`360px`/`390px`) and desktop.
+- [ ] Confirm the actual registered team roster in the haX.baby workspace; credit only verified contributions.
+- [ ] Record the final narrated 60-second video against the live `workers.dev` URL following [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and [RECORDING_GUIDE.md](RECORDING_GUIDE.md) (replacing the preview-captured silent draft [THREADPOST-silent-demo.mp4](THREADPOST-silent-demo.mp4) if submitting video).
+- [ ] Paste and adapt [submission copy](SUBMISSION.md) + [AI disclosure](AI_DISCLOSURE.md) into the official haX.baby form, verify all fields, and submit before **17:17 IST**.
