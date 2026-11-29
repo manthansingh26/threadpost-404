@@ -58,6 +58,21 @@ test('the quickest recovery links work before the optional delivery', async ({ p
   await expect(page.locator('#deliver-button')).toBeEnabled();
 });
 
+test('delivery copy and postmark distinguish transit from completion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/galery');
+  await page.locator('#deliver-button').click();
+
+  await expect(page.locator('#delivery-status')).toHaveText('Pip is carrying the letter to Stamp Gallery.');
+  await expect(page.locator('#outcome-message')).toHaveText('Pip is carrying the letter to Stamp Gallery. The delivery is still in transit.');
+  await expect(page.locator('#completion-stamp')).toHaveText('IN TRANSIT');
+  await expect(page.locator('#delivery-outcome')).not.toHaveClass(/is-stamped/);
+
+  await expect(page.locator('#outcome-message')).toContainText('Pip reconnected the thread to Stamp Gallery');
+  await expect(page.locator('#delivery-status')).toContainText('Delivery complete. Stamp Gallery');
+  await expect(page.locator('#completion-stamp')).toHaveText(/^TP-[0-9A-Z]{7}$/u);
+});
+
 test('unknown paths stay honest and offer search, directory, and home', async ({ page }) => {
   const response = await page.goto('/random-invented-address');
   expect(response?.status()).toBe(404);
