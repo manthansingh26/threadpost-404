@@ -66,26 +66,34 @@ Desktop and 360px mobile screenshots are captured at:
 - `artifacts/screenshots/threadpost-404-desktop.png`
 - `artifacts/screenshots/threadpost-404-mobile.png`
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-Connect the public Git repository to Cloudflare Pages and use:
+THREADPOST is a static-assets Worker named `threadpost-404`. Its `wrangler.jsonc` deploys the Vite output in `dist/`, retains the existing `workers.dev` URL, and declares Cloudflare's native `404-page` and `auto-trailing-slash` handling. Unknown paths are served from `dist/404.html` with HTTP 404 while the browser keeps the original pathname for the recovery algorithm. There is no SPA fallback or redirect of missing paths to `/404`.
 
-- **Build command:** `npm run build`
-- **Build output directory:** `dist`
-
-The build emits `dist/404.html` at the output root. Cloudflare Pages uses this top-level file for unmatched routes and preserves the real 404 response. There is no SPA catch-all rewrite. The root-relative CSS, scripts, and illustrations continue to load from deeply nested missing URLs. The `public/_headers` file is copied into the output and sets basic security headers.
-
-After deployment, verify the public URL with GET requests:
+Build and deploy the existing Worker from the repository root:
 
 ```bash
-curl -i https://YOUR-PAGES-DOMAIN/
-curl -i https://YOUR-PAGES-DOMAIN/gallery/
-curl -i https://YOUR-PAGES-DOMAIN/galery
-curl -i https://YOUR-PAGES-DOMAIN/random-invented-address
-curl -i https://YOUR-PAGES-DOMAIN/deeply/nested/missing/address
+npm ci
+npm run build
+npx --yes wrangler@4 login
+npx --yes wrangler@4 whoami
+npx --yes wrangler@4 deploy
 ```
 
-The first two should return `200`; the last three should return `404` and include the THREADPOST error document. No deployment has been made from this workspace.
+The one-time login opens Cloudflare authentication in a browser. Select the Cloudflare account that owns the `rajpurohitmanthan5.workers.dev` subdomain before deploying; the configured Worker name must remain `threadpost-404` so the public URL stays unchanged. `wrangler deploy` uploads `dist/` as static assets and does not require a Worker entry-point script. If using a Cloudflare API token instead of interactive login, provide it through `CLOUDFLARE_API_TOKEN` without committing it.
+
+`public/_headers` is copied into `dist/` and supplies the existing security headers. `public/robots.txt` is the plain-text crawler policy. These files are consumed by Workers Static Assets.
+
+After deployment, run the browser-backed production smoke test against the public Worker:
+
+```bash
+npx --yes playwright install chromium
+npm run smoke:production
+```
+
+Set `PRODUCTION_URL` to test another deployment. To capture desktop and mobile before/during/after screenshots during the same acceptance run, set `PRODUCTION_SMOKE_SCREENSHOTS=artifacts/production-smoke`. The smoke test checks the real routes, typo and alias suggestions, honest unknown routes, deep-path reload, assets, delivery, route search, Home recovery, robots.txt, and security headers. A successful local build or Wrangler configuration check is not a production acceptance pass; verify the public HTTP statuses after deployment.
+
+Cloudflare configuration references: [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [custom 404 pages](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/), and [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/).
 
 ## Project story
 

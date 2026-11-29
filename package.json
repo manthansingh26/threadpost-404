@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "node scripts/preview.mjs",
+    "smoke:production": "node scripts/production-smoke.mjs",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs tests/server.test.mjs",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run build && npm run test:e2e",
