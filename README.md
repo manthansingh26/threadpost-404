@@ -50,21 +50,22 @@ npm run lighthouse
 
 The unit tests cover normalization, aliases, typo suggestions, confidence filtering, deterministic output, and malformed or adversarial paths. HTTP tests check response status and custom 404 content. Playwright checks real routes, missing route status, reloads, keyboard delivery, reset/replay, JavaScript-disabled Home recovery, reduced motion, mobile overflow, browser errors, and automated accessibility rules. The Lighthouse script measures the 360 × 800 mobile 404 view at `/galery` and writes `artifacts/lighthouse-404.json`.
 
-### Latest local results
+### Verified release results
 
-Verified on 29 November 2026 against the production build:
+Production verification completed on 29 November 2026 after PR #3 merged. The existing **threadpost-404** Worker at [threadpost-404.rajpurohitmanthan5.workers.dev](https://threadpost-404.rajpurohitmanthan5.workers.dev) was serving main commit **fb56706fbd350cdaa2ee2251b3c2b839316353c2** as active Worker version **a9f16709** with 100% traffic when checked.
 
-- `npm test` — 12 passed, 0 failed.
-- `npm run build` — TypeScript check passed; Vite emitted all six content pages and top-level `dist/404.html`.
-- `npm run test:e2e` — 10 passed, 0 failed. Axe reported no WCAG 2.2 AA violations.
-- Lighthouse mobile at 360 × 800 on `/galery` — Performance 100, Accessibility 100, Best Practices 96, SEO 91.
+- Pre-merge verification of source commit **6faa25823fc5712c774f9ff1f79764e1b8cd6086**: **npm test** — 15 passed; **npm run build** — TypeScript check and Vite production build passed; **npm run test:e2e** — 17 passed.
+- **npm run smoke:production** against the deployed Worker — 33 passed, 0 failed. All six real destinations returned HTTP 200. **/galery**, **/aboutt**, **/letters/first-delivery**, an invented address, and a deeply nested missing address returned genuine HTTP 404 responses. Typo and archive recovery, the honest no-match state, **/robots.txt** plain text, and required security headers passed.
+- Focused production browser acceptance — 39 passed, 0 failed. All six selected destinations matched the delivery; in-transit and completed messages were correct; the earned path-derived postmark appeared only on completion; destination changes, reset cancellation, replay, and re-delivery passed.
+- Responsive and accessibility checks passed at 360, 390, 430, 1024, and 1440 pixels. Keyboard operation, envelope **aria-expanded**, reduced motion, and axe WCAG 2.0 A/AA, 2.1 A/AA, and 2.2 AA checks passed with no violations.
+- The browser logged only expected notices for genuine 404 documents. There were no unexpected console errors, uncaught page errors, failed requests, or failed stylesheet, script, image, or font responses.
 
-Lighthouse’s remaining deductions are visible in the JSON report. They include the intentionally real `404` status (and its browser-console notice), back/forward-cache behavior for the error response, and shared stylesheet rules unused on the 404 page. The HTTP status and missing-page handling were verified separately by Playwright; those deductions were not hidden.
+The tracked [artifacts/lighthouse-404.json](artifacts/lighthouse-404.json) is a local preview run at http://127.0.0.1:4173/galery (360 × 800 mobile), not a Lighthouse run against the public Worker. It records Performance 100, Accessibility 100, Best Practices 96, and SEO 91. Lighthouse was not rerun as part of this post-merge production check.
 
-Desktop and 360px mobile screenshots are captured at:
+The committed desktop and mobile screenshots below are earlier baseline captures. The post-merge production run also captured before, during, and after delivery screenshots for 1440px desktop and 390px mobile.
 
-- `artifacts/screenshots/threadpost-404-desktop.png`
-- `artifacts/screenshots/threadpost-404-mobile.png`
+- artifacts/screenshots/threadpost-404-desktop.png
+- artifacts/screenshots/threadpost-404-mobile.png
 
 ## Deploy to Cloudflare Workers
 
@@ -119,7 +120,7 @@ Pip, the postmark, the map, the stamps, and all postal illustrations are origina
 
 ## AI assistance disclosure
 
-Codex assisted with implementation, copy refinement, and verification based on the project brief. The source code and SVG illustrations were authored in this repository for THREADPOST. No third-party templates, generated remote assets, or paid resources are used.
+Codex assisted with code implementation, regression test authoring, copy refinement, documentation, and production QA. The THREADPOST team owns the creative direction and original illustrations; the project owner approved the merged interaction changes. The deployed site makes no AI service calls. No third-party templates, remote generated assets, or paid resources are used.
 
 ## Submission description
 
