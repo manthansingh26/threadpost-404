@@ -1,12 +1,59 @@
 {
   "url": "https://threadpost-404.rajpurohitmanthan5.workers.dev/galery",
-  "generatedAt": "2026-11-29T18:08:32.306Z",
-  "formFactor": "mobile 360×800",
+  "status": "404 expected",
+  "formFactor": "mobile 360 × 800",
+  "commit": "6adf5a05a8a1684397c814f98efea4ecbd2ec79b",
+  "workerVersion": "c484b9eb-6468-4bdd-87cc-6bdcef1d7014",
+  "generatedAt": "2026-11-29T20:01:39.245Z",
   "scores": {
     "performance": 100,
     "accessibility": 100,
     "best-practices": 96,
     "seo": 92
   },
-  "notes": "HTTP 404 and associated browser console notice are expected for this page."
+  "runtimeError": null,
+  "failedAudits": [
+    {
+      "id": "total-blocking-time",
+      "title": "Total Blocking Time",
+      "score": 0.99,
+      "displayValue": "80 ms"
+    },
+    {
+      "id": "max-potential-fid",
+      "title": "Max Potential First Input Delay",
+      "score": 0.64,
+      "displayValue": "210 ms"
+    },
+    {
+      "id": "errors-in-console",
+      "title": "Browser errors were logged to the console",
+      "score": 0,
+      "displayValue": ""
+    },
+    {
+      "id": "http-status-code",
+      "title": "Page has unsuccessful HTTP status code",
+      "score": 0,
+      "displayValue": "404"
+    },
+    {
+      "id": "bf-cache",
+      "title": "Page prevented back/forward cache restoration",
+      "score": 0,
+      "displayValue": "1 failure reason"
+    },
+    {
+      "id": "network-dependency-tree-insight",
+      "title": "Network dependency tree",
+      "score": 0,
+      "displayValue": ""
+    },
+    {
+      "id": "render-blocking-insight",
+      "title": "Render-blocking requests",
+      "score": 0,
+      "displayValue": "Est savings of 130 ms"
+    }
+  ]
 }

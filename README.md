@@ -6,7 +6,7 @@
 
 ![THREADPOST — The Pocket Post Office preview card](public/images/threadpost-og-preview.png)
 
-*Candidate competition finale (`feat/competition-finale`): [Hero on 1440px desktop](artifacts/screenshots/competition-after/desktop-1440-hero.png) · [360px mobile above-the-fold recovery](artifacts/screenshots/competition-after/mobile-360-fold.png) · [Completed keepsake postcard](artifacts/screenshots/competition-after/desktop-1440-postcard.png).*
+*Live production (`https://threadpost-404.rajpurohitmanthan5.workers.dev/galery`): [Desktop hero](artifacts/screenshots/final-production/desktop-1440-hero.png) · [360px mobile fold](artifacts/screenshots/final-production/mobile-360-fold.png) · [Completed keepsake postcard](artifacts/screenshots/final-production/desktop-lost-letter-and-postcard.png).*
 
 THREADPOST is a tiny post office inside the web. When a visitor reaches an address that does not exist, Pip — a friendly spider postal worker — holds the undelivered letter, surfaces a compact forwarding slip right in the hero when a real match or moved-address alias exists, and shows an illustrated six-stop route map. Curious visitors can open the envelope to uncover one of six original notes in **Pip’s Lost Letter Collection** (determined locally from the missing pathname), choose any of the six real destinations, watch Pip mend the silk thread, and receive a **collectible delivery postcard** with a path-derived postmark and copyable keepsake note.
 
@@ -58,24 +58,23 @@ npm run lighthouse
 
 The unit tests cover normalization, aliases, typo suggestions, confidence filtering, deterministic output, and malformed or adversarial paths. HTTP tests check response status and custom 404 content. Playwright checks real routes, missing route status, reloads, keyboard delivery, reset/replay, JavaScript-disabled Home recovery, reduced motion, mobile overflow, browser errors, and automated accessibility rules. The Lighthouse script measures the 360 × 800 mobile 404 view at `/galery` and writes `artifacts/lighthouse-404.json`.
 
-### Candidate verification (`feat/competition-finale`) and production status
+### Verified final production release
 
-The current live Worker at [threadpost-404.rajpurohitmanthan5.workers.dev](https://threadpost-404.rajpurohitmanthan5.workers.dev) serves `main` (`ff68ce010e00583613f882d450731101f2968cb6`, with verified application code `fb56706fbd350cdaa2ee2251b3c2b839316353c2`) until the `feat/competition-finale` pull request is reviewed, merged, and deployed.
+The public **threadpost-404** Cloudflare Worker at [threadpost-404.rajpurohitmanthan5.workers.dev](https://threadpost-404.rajpurohitmanthan5.workers.dev) is live and verified on **PR #6 merge commit `6adf5a05a8a1684397c814f98efea4ecbd2ec79b`** (from tested candidate `62b057d108b06fb12399b1523b644dd2501886ae`), built by Cloudflare Workers Builds (`4c25bc8b-3723-4cfa-a0e9-eecd1980596a`) as **Worker version `c484b9eb-6468-4bdd-87cc-6bdcef1d7014`** (`c484b9eb`). Any subsequent documentation/evidence freeze commit on `main` modifies only `README.md`, `submission/*`, and `artifacts/*` without changing application code.
 
-Verification run on `feat/competition-finale` against the built `dist/` preview:
+Verification observed against the live public Worker (`https://threadpost-404.rajpurohitmanthan5.workers.dev`) and verified source (`62b057d` / `6adf5a0`):
 
-- **npm test** — **16 passed**, 0 failed (including unit tests for `LOST_LETTERS`, determinism across visits, and HTTP preview `GET`/`HEAD` 404 behavior).
+- **npm test** — **16 passed**, 0 failed (unit tests including `LOST_LETTERS`, determinism, and HTTP `GET`/`HEAD` checks).
 - **npm run build** — TypeScript (`tsc --noEmit`) and Vite production build passed.
-- **npm run test:e2e** — **20 passed**, 0 failed: checks all 6 real routes (`200`), shallow/nested missing routes (`404`), above-the-fold hero forwarding slip & Home link at `360×800` and `390×844`, all 6 map destinations across `360, 390, 430, 768, 1024, 1440px`, Lost Letter Collection determinism & variation, transit vs. completion postcard & safe copyable keepsake note, keyboard operation, reduced motion, no-JS recovery, XSS/malformed encoding safety, and zero axe violations across WCAG 2.0/2.1/2.2 A/AA rules (not a claim of full WCAG conformance).
-- **Preview smoke suite** (`PRODUCTION_URL=http://127.0.0.1:4173 npm run smoke:production`) — **33 passed**, 0 failed.
-- **Mobile Lighthouse** (`npm run lighthouse` on local preview `/galery` at `360×800`) — Performance **100**, Accessibility **100**, Best Practices **96**, SEO **92** ([report](artifacts/lighthouse-404.json); the genuine HTTP 404 causes the expected SEO status and console audit deductions).
+- **npm run test:e2e** — **20 passed**, 0 failed across all 6 real routes, shallow/nested 404s, `360×800` & `390×844` above-the-fold hero checks, `360`–`1440px` responsive widths, Lost Letter Collection, Postcard state hygiene, keyboard, reduced motion, no-JS recovery, XSS safety, and zero axe violations across tested WCAG 2.0/2.1/2.2 A/AA rules (not a claim of complete WCAG conformance).
+- **Live production smoke (`npm run smoke:production`)** — **33 passed**, 0 failed against `https://threadpost-404.rajpurohitmanthan5.workers.dev`.
+- **Deep live production browser & HTTP verification** — **35/35 passed**: `GET` & `HEAD` `200` on all 6 real destinations; `HTTP/2 200 image/png` on `/images/threadpost-og-preview.png`; `GET` & `HEAD` `404` on `/galery`, `/aboutt`, `/letters/first-delivery`, `/an-original-invented-missing-address`, `/deeply/nested/missing/address`, and `/final-release-check-404/nested`; `360×800` & `390×844` first-screen hero forwarding slip + Home fit verified; Lost Letter variation & reload determinism; Postcard hidden during transit and stamped on completion (`TP-1Q2ZV08`); privacy-safe keepsake note copying; destination switch, reset, replay; keyboard `Tab`/`Enter`, reduced motion, no-JS recovery; zero unexpected console errors or failed assets.
+- **Live production mobile Lighthouse** (`https://threadpost-404.rajpurohitmanthan5.workers.dev/galery`, `360×800`): Performance **100**, Accessibility **100**, Best Practices **96**, SEO **92** ([production summary](artifacts/lighthouse-production-404-summary.json); genuine 404 status causes expected SEO and console audit deductions).
 
-Earlier baseline production verification on 29 November 2026 (`ff68ce010e00583613f882d450731101f2968cb6` / app release `fb56706fbd350cdaa2ee2251b3c2b839316353c2`) passed 15/15 Node tests, 17/17 Playwright tests, 33/33 production smoke checks, 39/39 browser interaction checks, and mobile Lighthouse `100 / 100 / 96 / 92` ([production summary](artifacts/lighthouse-production-404-summary.json)).
+Live production captures & before/after comparisons:
 
-Before-and-after comparison captures:
-
-- **Before (`workers.dev` baseline):** [Desktop hero](artifacts/screenshots/competition-before/desktop-1440-hero.png) · [360px fold](artifacts/screenshots/competition-before/mobile-360-fold.png) · [390px fold](artifacts/screenshots/competition-before/mobile-390-fold.png)
-- **After (`feat/competition-finale` preview):** [Desktop hero](artifacts/screenshots/competition-after/desktop-1440-hero.png) · [Postcard & Lost Letter](artifacts/screenshots/competition-after/desktop-1440-postcard.png) · [360px fold](artifacts/screenshots/competition-after/mobile-360-fold.png) · [360px postcard](artifacts/screenshots/competition-after/mobile-360-postcard.png) · [390px alias fold](artifacts/screenshots/competition-after/mobile-390-alias-fold.png) · [390px unknown fold](artifacts/screenshots/competition-after/mobile-390-unknown-fold.png)
+- **Final live production (`workers.dev`):** [Desktop hero](artifacts/screenshots/final-production/desktop-1440-hero.png) · [6-stop map](artifacts/screenshots/final-production/desktop-6-stop-map.png) · [Lost Letter & Postcard](artifacts/screenshots/final-production/desktop-lost-letter-and-postcard.png) · [360px fold](artifacts/screenshots/final-production/mobile-360-fold.png) · [360px postcard](artifacts/screenshots/final-production/mobile-360-postcard.png) · [390px fold](artifacts/screenshots/final-production/mobile-390-fold.png) · [Unknown desktop](artifacts/screenshots/final-production/unknown-address-desktop.png) · [Unknown mobile](artifacts/screenshots/final-production/unknown-address-mobile.png)
+- **Before (`workers.dev` baseline `ff68ce0`):** [Desktop hero](artifacts/screenshots/competition-before/desktop-1440-hero.png) · [360px fold](artifacts/screenshots/competition-before/mobile-360-fold.png) · [390px fold](artifacts/screenshots/competition-before/mobile-390-fold.png)
 
 ## Deploy to Cloudflare Workers
 
@@ -138,7 +137,7 @@ ChatGPT assisted with ideation, concept refinement, and prompts. Codex assisted 
 
 ## 60-second demonstration
 
-[Watch the updated silent browser walkthrough](submission/THREADPOST-silent-demo.mp4) (captured from the local `feat/competition-finale` preview build; silent and without browser DevTools chrome — re-record from the public `workers.dev` URL with voiceover and Network → Doc `404` evidence after merging and deploying). See the [timed 60-second script](submission/DEMO_SCRIPT.md), [Ubuntu recording guide](submission/RECORDING_GUIDE.md), and [launch posts](submission/LAUNCH_POSTS.md).
+[Watch the captioned live-site silent walkthrough](submission/THREADPOST-captioned-demo.mp4) (`49.68s`, `1440×900`, `2.70 MB`, captured directly from live `https://threadpost-404.rajpurohitmanthan5.workers.dev` with readable lower-third captions and genuine live `curl -sI` `HTTP/2 404` header verification; no audio track). See [the voiceover script](submission/DEMO_SCRIPT.md), [Ubuntu recording guide](submission/RECORDING_GUIDE.md), and [launch posts](submission/LAUNCH_POSTS.md) if adding spoken narration before submitting.
 
 1. Open `/galery` and point out the actual `404` response, returned address, immediate hero forwarding slip, and Pip’s six-stop map.
 2. Open the envelope to reveal Pip’s deterministic Lost Letter card and forwarding clue for `/gallery/`.
