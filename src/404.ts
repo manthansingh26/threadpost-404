@@ -1,4 +1,4 @@
-import { ROUTES, resolveRecovery, type RecoveryResult, type RouteRecord } from './recovery.js';
+import { findRoutes, makePostmark, ROUTES, resolveRecovery, type RecoveryResult, type RouteRecord } from './recovery.js';
 
 const byId = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 const missingPath = window.location.pathname || '/';
@@ -38,6 +38,28 @@ if (addressLine && fullAddress) {
 
 if (envelope) envelope.dataset.envelope = String(result.envelope);
 
+type DeliveryState = 'idle' | 'delivering' | 'complete';
+let animationTimer: number | undefined;
+let deliveryRun = 0;
+let deliveryState: DeliveryState = 'idle';
+
+function setEnvelopeOpen(open: boolean, announce = false): void {
+  if (inspectButton) {
+    inspectButton.setAttribute('aria-expanded', String(open));
+    inspectButton.textContent = open ? 'Close the envelope' : 'Open the envelope';
+  }
+  envelope?.classList.toggle('is-open', open);
+  if (clue) {
+    clue.textContent = open ? result.clue : '';
+    clue.hidden = !open;
+  }
+  if (announce && deliveryStatus) {
+    deliveryStatus.textContent = open ? 'Envelope opened. Pip found an address clue.' : 'Envelope closed.';
+  }
+}
+
+setEnvelopeOpen(false);
+
 function routeKey(route: RouteRecord): string {
   if (route.path === '/') return 'home';
   if (route.path === '/archive/first-delivery/') return 'first-delivery';
@@ -52,6 +74,11 @@ function getOption(path: string): HTMLButtonElement | null {
 function selectDestination(path: string, announce = true): void {
   const option = getOption(path);
   if (!option || !destinationOptions) return;
+  const previousPath = destinationOptions.querySelector<HTMLButtonElement>('[data-path][aria-pressed="true"]')?.dataset.path;
+  if (previousPath !== path && deliveryState !== 'idle') {
+    clearDeliveryAnimation();
+    if (deliveryOutcome) deliveryOutcome.hidden = true;
+  }
   destinationOptions.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button === option));
   });
@@ -121,12 +148,7 @@ renderRecovery();
 if (inspectButton && envelope && clue) {
   inspectButton.addEventListener('click', () => {
     const opening = inspectButton.getAttribute('aria-expanded') !== 'true';
-    inspectButton.setAttribute('aria-expanded', String(opening));
-    inspectButton.textContent = opening ? 'Close the envelope' : 'Open the envelope';
-    envelope.classList.toggle('is-open', opening);
-    clue.textContent = opening ? result.clue : '';
-    clue.hidden = !opening;
-    if (opening) deliveryStatus && (deliveryStatus.textContent = 'Envelope opened. Pip found an address clue.');
+    setEnvelopeOpen(opening, true);
   });
 }
 
@@ -139,8 +161,6 @@ if (destinationOptions) {
   });
 }
 
-let animationTimer: number | undefined;
-
 function chosenRoute(): RouteRecord | undefined {
   if (!destinationOptions) return undefined;
   const selected = destinationOptions.querySelector<HTMLButtonElement>('[data-path][aria-pressed="true"]');
@@ -148,38 +168,38 @@ function chosenRoute(): RouteRecord | undefined {
 }
 
 function clearDeliveryAnimation(): void {
+  deliveryRun += 1;
   if (animationTimer !== undefined) window.clearTimeout(animationTimer);
   animationTimer = undefined;
+  deliveryState = 'idle';
   if (mapScene) {
     const destinationClasses = Array.from(mapScene.classList).filter((name) => name.startsWith('destination-'));
     mapScene.classList.remove('is-delivering', 'is-connected', ...destinationClasses);
   }
   deliveryOutcome?.classList.remove('is-stamped');
+  destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
+  if (deliverButton) deliverButton.disabled = false;
+  if (replayButton) replayButton.disabled = false;
 }
 
 function deliver(): void {
+  if (deliveryState === 'delivering') return;
   const route = chosenRoute();
   if (!route || !mapScene || !deliveryOutcome || !deliverButton || !completionStamp || !outcomeMessage || !destinationLink) return;
 
   clearDeliveryAnimation();
+  const run = deliveryRun;
+  deliveryState = 'delivering';
   const key = routeKey(route);
   mapScene.classList.add(`destination-${key}`, 'is-delivering');
   destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = true; });
-  envelope?.classList.add('is-open');
-  if (inspectButton) inspectButton.setAttribute('aria-expanded', 'true');
-  if (clue) {
-    clue.textContent = result.clue;
-    clue.hidden = false;
-  }
+  setEnvelopeOpen(true);
   if (deliveryStatus) deliveryStatus.textContent = `Pip is carrying the letter to ${route.title}.`;
   deliverButton.disabled = true;
+  if (replayButton) replayButton.disabled = true;
   deliveryOutcome.hidden = false;
   deliveryOutcome.classList.remove('is-stamped');
-  completionStamp.textContent = result.suggestions.some((item) => item.route.path === route.path)
-    ? result.stamp
-    : result.kind === 'unknown' || result.kind === 'invalid'
-      ? 'YOUR CHOSEN STOP'
-      : 'DELIVERED WITH CARE';
+  completionStamp.textContent = 'IN TRANSIT';
 
   if (result.suggestions.some((item) => item.route.path === route.path)) {
     outcomeMessage.textContent = `Pip reconnected the thread to ${route.title}. The missing page is still missing; this is its real next stop.`;
@@ -195,12 +215,17 @@ function deliver(): void {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   animationTimer = window.setTimeout(() => {
+    if (run !== deliveryRun) return;
+    deliveryState = 'complete';
     mapScene.classList.add('is-connected');
     mapScene.classList.remove('is-delivering');
     deliveryOutcome.classList.add('is-stamped');
     deliverButton.disabled = false;
+    if (replayButton) replayButton.disabled = false;
     destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
-    if (deliveryStatus) deliveryStatus.textContent = `Delivery complete. ${route.title} is ready to open.`;
+    const postmark = makePostmark(missingPath);
+    completionStamp.textContent = postmark;
+    if (deliveryStatus) deliveryStatus.textContent = `Delivery complete. ${route.title} is ready to open. Pip's ${result.stamp.toLocaleLowerCase('en-US')} postmark is ${postmark}.`;
     animationTimer = undefined;
   }, reducedMotion ? 30 : 1250);
 }
@@ -208,16 +233,7 @@ function deliver(): void {
 function resetDelivery(): void {
   clearDeliveryAnimation();
   deliveryOutcome && (deliveryOutcome.hidden = true);
-  destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
-  envelope?.classList.remove('is-open');
-  if (inspectButton) {
-    inspectButton.setAttribute('aria-expanded', 'false');
-    inspectButton.textContent = 'Open the envelope';
-  }
-  if (clue) {
-    clue.textContent = '';
-    clue.hidden = true;
-  }
+  setEnvelopeOpen(false);
   const firstSuggestion = result.suggestions[0]?.route.path;
   if (firstSuggestion) selectDestination(firstSuggestion, false);
   else {
@@ -234,22 +250,19 @@ resetButton?.addEventListener('click', resetDelivery);
 function searchRoutes(): void {
   if (!routeIndex || !searchInput || !searchFeedback || !noResults) return;
   const rawQuery = searchInput.value.trim();
-  const query = rawQuery.slice(0, 100).toLocaleLowerCase('en-US');
-  const terms = query.split(/\s+/u).filter(Boolean);
-  let matches = 0;
+  const query = rawQuery.slice(0, 100);
+  const matchedPaths = new Set(findRoutes(query).map((route) => route.path));
+  let matchCount = 0;
   for (const item of Array.from(routeIndex.querySelectorAll<HTMLLIElement>('li[data-search]'))) {
-    const routeTerms = (item.dataset.search ?? '').split(/\s+/u);
-    const visible = query.length === 0 || terms.every((term) => {
-      const singular = term.length > 3 && term.endsWith('s') ? term.slice(0, -1) : term;
-      return routeTerms.some((routeTerm) => routeTerm.startsWith(term) || routeTerm.startsWith(singular));
-    });
+    const path = item.querySelector<HTMLAnchorElement>('a')?.getAttribute('href');
+    const visible = query.length === 0 || (typeof path === 'string' && matchedPaths.has(path));
     item.hidden = !visible;
-    if (visible) matches += 1;
+    if (visible) matchCount += 1;
   }
-  noResults.hidden = matches > 0;
+  noResults.hidden = matchCount > 0;
   searchFeedback.textContent = query.length === 0
     ? 'All six real destinations are listed below.'
-    : `${matches} ${matches === 1 ? 'real page matches' : 'real pages match'} “${rawQuery.slice(0, 80)}${rawQuery.length > 80 ? '…' : ''}”.`;
+    : `${matchCount} ${matchCount === 1 ? 'real page matches' : 'real pages match'} “${rawQuery.slice(0, 80)}${rawQuery.length > 80 ? '…' : ''}”.`;
 }
 
 searchForm?.addEventListener('submit', (event) => {

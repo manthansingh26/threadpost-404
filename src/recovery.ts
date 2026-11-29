@@ -70,6 +70,50 @@ export const ROUTES: RouteRecord[] = [
   },
 ];
 
+function searchTokens(value: string): string[] {
+  return value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('en-US')
+    .match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+/** Search only real route records by their paths, titles, notes, and declared keywords. */
+export function findRoutes(input: unknown): RouteRecord[] {
+  if (typeof input !== 'string') return [];
+  const query = input.trim().slice(0, 100);
+  if (!query) return [...ROUTES];
+
+  const exactPath = normalizePathname(query);
+  if (query.includes('/')) {
+    const exactRoute = ROUTES.find((route) => normalizePathname(route.path) === exactPath);
+    if (exactRoute) return [exactRoute];
+  }
+
+  const terms = searchTokens(query);
+  if (terms.length === 0) return [];
+  const titleQuery = terms.join(' ');
+  const titleMatches = ROUTES.filter((route) => {
+    const title = searchTokens(route.title).join(' ');
+    return title === titleQuery || (terms.length > 1 && title.endsWith(` ${titleQuery}`));
+  });
+  if (titleMatches.length > 0) return titleMatches;
+
+  return ROUTES.filter((route) => {
+    const routeTerms = searchTokens([
+      route.path,
+      route.title,
+      route.kind,
+      route.note,
+      ...route.searchTerms,
+    ].join(' '));
+    return terms.every((term) => {
+      const singular = term.length > 3 && term.endsWith('s') ? term.slice(0, -1) : term;
+      return routeTerms.some((routeTerm) => routeTerm.startsWith(term) || routeTerm.startsWith(singular));
+    });
+  });
+}
+
 const EXPLICIT_ALIASES: Record<string, { destination: string; note: string }> = {
   '/letters/first-delivery': {
     destination: '/archive/first-delivery/',
@@ -126,6 +170,11 @@ export function hashAddress(value: string): number {
     hash = Math.imul(hash, 16777619);
   }
   return hash >>> 0;
+}
+
+/** A short, path-derived postmark; it is rendered locally and never persisted. */
+export function makePostmark(address: string): string {
+  return `TP-${hashAddress(address).toString(36).toLocaleUpperCase('en-US').padStart(7, '0')}`;
 }
 
 function editDistance(left: string, right: string): number {
