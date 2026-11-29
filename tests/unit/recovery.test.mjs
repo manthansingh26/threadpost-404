@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { findRoutes, makePostmark, normalizePathname, resolveRecovery, ROUTES } from '../../src/recovery.ts';
+import { findRoutes, LOST_LETTERS, makePostmark, normalizePathname, resolveRecovery, ROUTES } from '../../src/recovery.ts';
 
 test('normalizes case, duplicate slashes, trailing slashes, and query strings', () => {
   assert.equal(normalizePathname('///GALERY///?source=letter#stamp'), '/galery');
@@ -92,4 +92,27 @@ test('HTML-looking input is treated as an unknown address, never as a route', ()
   const result = resolveRecovery('/%3Cscript%3Ealert(1)%3C%2Fscript%3E');
   assert.equal(result.kind, 'unknown');
   assert.deepEqual(result.suggestions, []);
+});
+
+test('lost letter collection provides six original letters deterministically without altering recovery', () => {
+  assert.equal(LOST_LETTERS.length, 6);
+  const titles = new Set(LOST_LETTERS.map((letter) => letter.title));
+  assert.equal(titles.size, 6);
+  for (const letter of LOST_LETTERS) {
+    assert.ok(letter.edition.length > 0);
+    assert.ok(letter.stampLabel.length > 0);
+    assert.ok(letter.greeting.length > 0);
+    assert.ok(letter.body.length > 20);
+    assert.ok(letter.signoff.length > 0);
+  }
+
+  const firstVisit = resolveRecovery('/galery');
+  const repeatVisit = resolveRecovery('/galery');
+  assert.deepEqual(firstVisit.lostLetter, repeatVisit.lostLetter);
+
+  const judgingRoutes = ['/galery', '/letters/first-delivery', '/an-original-invented-missing-address', '/random-invented-address'];
+  const distinctIds = new Set(judgingRoutes.map((route) => resolveRecovery(route).lostLetter.id));
+  assert.equal(distinctIds.size, 4);
+  assert.equal(resolveRecovery('/an-original-invented-missing-address').kind, 'unknown');
+  assert.deepEqual(resolveRecovery('/an-original-invented-missing-address').suggestions, []);
 });

@@ -2,12 +2,12 @@
   "url": "http://127.0.0.1:4173/galery",
   "status": "404 expected",
   "formFactor": "mobile 360 × 800",
-  "generatedAt": "2026-11-29T12:52:00.801Z",
+  "generatedAt": "2026-11-29T19:47:05.789Z",
   "scores": {
     "performance": 100,
     "accessibility": 100,
     "best-practices": 96,
-    "seo": 91
+    "seo": 92
   },
   "runtimeError": null,
   "categoryModes": {
@@ -19,6 +19,12 @@
   "auditCount": 155,
   "failedAudits": [
     {
+      "id": "max-potential-fid",
+      "title": "Max Potential First Input Delay",
+      "score": 0.79,
+      "displayValue": "160 ms"
+    },
+    {
       "id": "errors-in-console",
       "title": "Browser errors were logged to the console",
       "score": 0,
@@ -28,7 +34,7 @@
       "id": "unused-css-rules",
       "title": "Reduce unused CSS",
       "score": 0,
-      "displayValue": "Est savings of 19 KiB"
+      "displayValue": "Est savings of 24 KiB"
     },
     {
       "id": "http-status-code",
@@ -46,7 +52,7 @@
       "id": "document-latency-insight",
       "title": "Document request latency",
       "score": 0.5,
-      "displayValue": "Est savings of 12 KiB"
+      "displayValue": "Est savings of 17 KiB"
     },
     {
       "id": "network-dependency-tree-insight",
@@ -58,7 +64,7 @@
       "id": "render-blocking-insight",
       "title": "Render-blocking requests",
       "score": 0,
-      "displayValue": "Est savings of 170 ms"
+      "displayValue": "Est savings of 120 ms"
     }
   ]
 }

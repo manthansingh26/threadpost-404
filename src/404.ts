@@ -7,16 +7,26 @@ const result: RecoveryResult = resolveRecovery(missingPath);
 const addressLine = byId<HTMLElement>('missing-address');
 const fullAddress = byId<HTMLElement>('full-address');
 const routeStatus = byId<HTMLElement>('route-status');
+const heroForwardingSlip = byId<HTMLElement>('hero-forwarding-slip');
 const deliveryExplanation = byId<HTMLElement>('delivery-explanation');
 const matchHonesty = byId<HTMLElement>('match-honesty');
 const envelope = byId<HTMLElement>('envelope');
+const envelopeLetterEdition = byId<HTMLElement>('envelope-letter-edition');
+const envelopeLetterStamp = byId<HTMLElement>('envelope-letter-stamp');
 const inspectButton = byId<HTMLButtonElement>('inspect-envelope');
 const clue = byId<HTMLElement>('envelope-clue');
 const suggestionPanel = byId<HTMLElement>('suggestion-panel');
 const destinationOptions = byId<HTMLElement>('destination-options');
+const mapStopsStrip = byId<HTMLElement>('map-stops-strip');
 const deliverButton = byId<HTMLButtonElement>('deliver-button');
 const resetButton = byId<HTMLButtonElement>('reset-delivery');
 const deliveryOutcome = byId<HTMLElement>('delivery-outcome');
+const postcardStatusPill = byId<HTMLElement>('postcard-status-pill');
+const postcardEdition = byId<HTMLElement>('postcard-edition');
+const postcardKeepsake = byId<HTMLElement>('postcard-keepsake');
+const postcardMiniStamp = byId<HTMLElement>('postcard-mini-stamp');
+const postcardDestinationChip = byId<HTMLElement>('postcard-destination-chip');
+const outcomeKicker = byId<HTMLElement>('outcome-kicker');
 const outcomeMessage = byId<HTMLElement>('outcome-message');
 const destinationLink = byId<HTMLAnchorElement>('destination-link');
 const completionStamp = byId<HTMLElement>('completion-stamp');
@@ -28,6 +38,10 @@ const searchFeedback = byId<HTMLElement>('search-feedback');
 const routeIndex = byId<HTMLUListElement>('route-index');
 const noResults = byId<HTMLElement>('no-results');
 const replayButton = byId<HTMLButtonElement>('replay-delivery');
+const sharePostcardButton = byId<HTMLButtonElement>('share-postcard');
+const shareFeedback = byId<HTMLElement>('share-feedback');
+
+const PUBLIC_DEMO_URL = 'https://threadpost-404.rajpurohitmanthan5.workers.dev/galery';
 
 if (addressLine && fullAddress) {
   const preview = missingPath.length > 120 ? `${missingPath.slice(0, 88)}…${missingPath.slice(-24)}` : missingPath;
@@ -36,12 +50,68 @@ if (addressLine && fullAddress) {
   if (missingPath.length > 120) addressLine.setAttribute('aria-label', `Address shortened on screen. Use Read the complete address for the full value.`);
 }
 
-if (envelope) envelope.dataset.envelope = String(result.envelope);
+if (envelope) {
+  envelope.dataset.envelope = String(result.envelope);
+  envelope.dataset.stampTone = result.lostLetter.stampTone;
+}
+if (envelopeLetterEdition) envelopeLetterEdition.textContent = `LETTER 0${result.lostLetter.id + 1} / 06`;
+if (envelopeLetterStamp) envelopeLetterStamp.textContent = result.lostLetter.stampLabel.replace('\n', ' · ');
 
 type DeliveryState = 'idle' | 'delivering' | 'complete';
 let animationTimer: number | undefined;
 let deliveryRun = 0;
 let deliveryState: DeliveryState = 'idle';
+
+function renderLostLetterCard(): HTMLElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'lost-letter-wrap';
+
+  const letterCard = document.createElement('article');
+  letterCard.className = 'lost-letter-card';
+  letterCard.dataset.tone = result.lostLetter.stampTone;
+
+  const head = document.createElement('div');
+  head.className = 'lost-letter-head';
+
+  const meta = document.createElement('div');
+  meta.className = 'lost-letter-meta';
+  const edition = document.createElement('p');
+  edition.className = 'lost-letter-edition';
+  edition.textContent = result.lostLetter.edition;
+  const title = document.createElement('h4');
+  title.className = 'lost-letter-title';
+  title.textContent = result.lostLetter.title;
+  meta.append(edition, title);
+
+  const stamp = document.createElement('span');
+  stamp.className = 'lost-letter-stamp';
+  stamp.dataset.tone = result.lostLetter.stampTone;
+  stamp.setAttribute('aria-hidden', 'true');
+  stamp.textContent = result.lostLetter.stampLabel;
+
+  head.append(meta, stamp);
+
+  const greeting = document.createElement('p');
+  greeting.className = 'lost-letter-greeting';
+  greeting.textContent = result.lostLetter.greeting;
+
+  const body = document.createElement('p');
+  body.className = 'lost-letter-body';
+  body.textContent = result.lostLetter.body;
+
+  const signoff = document.createElement('p');
+  signoff.className = 'lost-letter-signoff';
+  signoff.textContent = result.lostLetter.signoff;
+
+  letterCard.append(head, greeting, body, signoff);
+
+  const clueNote = document.createElement('p');
+  clueNote.className = 'envelope-clue-note';
+  clueNote.textContent = result.clue;
+
+  wrapper.append(letterCard, clueNote);
+  return wrapper;
+}
 
 function setEnvelopeOpen(open: boolean, announce = false): void {
   if (inspectButton) {
@@ -50,11 +120,18 @@ function setEnvelopeOpen(open: boolean, announce = false): void {
   }
   envelope?.classList.toggle('is-open', open);
   if (clue) {
-    clue.textContent = open ? result.clue : '';
-    clue.hidden = !open;
+    if (open) {
+      clue.replaceChildren(renderLostLetterCard());
+      clue.hidden = false;
+    } else {
+      clue.replaceChildren();
+      clue.hidden = true;
+    }
   }
   if (announce && deliveryStatus) {
-    deliveryStatus.textContent = open ? 'Envelope opened. Pip found an address clue.' : 'Envelope closed.';
+    deliveryStatus.textContent = open
+      ? `Envelope opened. ${result.lostLetter.edition}: ${result.lostLetter.title}. ${result.clue}`
+      : 'Envelope closed.';
   }
 }
 
@@ -82,11 +159,97 @@ function selectDestination(path: string, announce = true): void {
   destinationOptions.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button === option));
   });
+  mapStopsStrip?.querySelectorAll<HTMLLIElement>('[data-map-route]').forEach((chip) => {
+    chip.classList.toggle('is-active', chip.dataset.mapRoute === path);
+  });
+  const selectedRoute = ROUTES.find((entry) => entry.path === path);
+  if (mapScene && selectedRoute) {
+    mapScene.dataset.selectedStop = routeKey(selectedRoute);
+  }
   if (deliverButton) deliverButton.disabled = false;
   if (announce && deliveryStatus) {
-    const route = ROUTES.find((entry) => entry.path === path);
-    deliveryStatus.textContent = route ? `${route.title} selected as the delivery destination.` : 'Destination selected.';
+    deliveryStatus.textContent = selectedRoute ? `${selectedRoute.title} selected as the delivery destination.` : 'Destination selected.';
   }
+}
+
+function renderHeroForwardingSlip(): void {
+  if (!heroForwardingSlip) return;
+
+  if (result.suggestions.length > 0) {
+    const suggestion = result.suggestions[0];
+    const isAlias = result.kind === 'alias';
+    const isExactNearby = suggestion.reason === 'nearby';
+    heroForwardingSlip.dataset.kind = isAlias ? 'alias' : 'suggestion';
+
+    const kicker = document.createElement('p');
+    kicker.className = 'hero-slip-kicker';
+    kicker.textContent = isAlias
+      ? 'PAGE MOVED · FORWARDING SLIP'
+      : isExactNearby
+        ? 'ROUTE BOOK MATCH'
+        : 'PIP FOUND A POSSIBLE ADDRESS';
+
+    const heading = document.createElement('p');
+    heading.className = 'hero-slip-heading';
+    const title = document.createElement('strong');
+    title.textContent = suggestion.route.title;
+    const code = document.createElement('code');
+    code.textContent = suggestion.route.path;
+
+    if (isAlias) {
+      heading.append(document.createTextNode('Moved to '), title, document.createTextNode(' '), code);
+    } else if (isExactNearby) {
+      heading.append(document.createTextNode('Open '), title, document.createTextNode(' '), code);
+    } else {
+      heading.append(document.createTextNode('Did you mean '), title, document.createTextNode(' '), code, document.createTextNode('?'));
+    }
+
+    const note = document.createElement('p');
+    note.className = 'hero-slip-note';
+    note.textContent = isAlias
+      ? 'This page has moved to an archived address.'
+      : isExactNearby
+        ? 'Confirmed destination in Pip’s route book.'
+        : 'Close spelling suggestion — not a confirmed destination.';
+
+    const link = document.createElement('a');
+    link.href = suggestion.route.path;
+    link.className = 'hero-slip-link';
+    link.textContent = `Open ${suggestion.route.title} `;
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+    link.append(arrow);
+
+    heroForwardingSlip.replaceChildren(kicker, heading, note, link);
+    return;
+  }
+
+  const isInvalid = result.kind === 'invalid';
+  heroForwardingSlip.dataset.kind = result.kind;
+
+  const kicker = document.createElement('p');
+  kicker.className = 'hero-slip-kicker';
+  kicker.textContent = isInvalid ? 'ADDRESS COULD NOT BE READ' : 'NO MATCH IN ROUTE BOOK';
+
+  const heading = document.createElement('p');
+  heading.className = 'hero-slip-heading';
+  heading.textContent = isInvalid ? 'No safe forwarding match found.' : 'No matching address found.';
+
+  const note = document.createElement('p');
+  note.className = 'hero-slip-note';
+  note.textContent = 'Nothing was invented. Choose Home or check all 6 real pages.';
+
+  const link = document.createElement('a');
+  link.href = '#route-book-title';
+  link.className = 'hero-slip-link';
+  link.textContent = 'Browse all 6 real stops ';
+  const arrow = document.createElement('span');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '↓';
+  link.append(arrow);
+
+  heroForwardingSlip.replaceChildren(kicker, heading, note, link);
 }
 
 function renderRecovery(): void {
@@ -141,6 +304,7 @@ function renderRecovery(): void {
     suggestionPanel.replaceChildren();
     suggestionPanel.hidden = true;
   }
+  renderHeroForwardingSlip();
 }
 
 renderRecovery();
@@ -177,6 +341,21 @@ function clearDeliveryAnimation(): void {
     mapScene.classList.remove('is-delivering', 'is-connected', ...destinationClasses);
   }
   deliveryOutcome?.classList.remove('is-stamped');
+  if (postcardStatusPill) postcardStatusPill.textContent = 'IN TRANSIT';
+  if (postcardEdition) {
+    postcardEdition.textContent = '';
+    postcardEdition.hidden = true;
+  }
+  if (postcardKeepsake) postcardKeepsake.hidden = true;
+  if (outcomeKicker) outcomeKicker.textContent = 'PIP HAS THE LETTER';
+  if (sharePostcardButton) {
+    sharePostcardButton.hidden = true;
+    delete sharePostcardButton.dataset.routeTitle;
+  }
+  if (shareFeedback) {
+    shareFeedback.textContent = '';
+    shareFeedback.hidden = true;
+  }
   destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
   if (deliverButton) deliverButton.disabled = false;
   if (replayButton) replayButton.disabled = false;
@@ -199,6 +378,15 @@ function deliver(): void {
   if (replayButton) replayButton.disabled = true;
   deliveryOutcome.hidden = false;
   deliveryOutcome.classList.remove('is-stamped');
+  if (postcardStatusPill) postcardStatusPill.textContent = 'IN TRANSIT';
+  if (postcardEdition) postcardEdition.hidden = true;
+  if (postcardKeepsake) postcardKeepsake.hidden = true;
+  if (sharePostcardButton) sharePostcardButton.hidden = true;
+  if (shareFeedback) {
+    shareFeedback.textContent = '';
+    shareFeedback.hidden = true;
+  }
+  if (outcomeKicker) outcomeKicker.textContent = 'IN TRANSIT · PIP ON THE THREAD';
   completionStamp.textContent = 'IN TRANSIT';
 
   let completionMessage: string;
@@ -220,9 +408,27 @@ function deliver(): void {
     mapScene.classList.add('is-connected');
     mapScene.classList.remove('is-delivering');
     deliveryOutcome.classList.add('is-stamped');
+    if (postcardStatusPill) postcardStatusPill.textContent = 'DELIVERED · THREAD MENDED';
+    if (postcardEdition) {
+      postcardEdition.textContent = result.lostLetter.edition;
+      postcardEdition.hidden = false;
+    }
+    if (postcardMiniStamp) {
+      postcardMiniStamp.textContent = result.lostLetter.stampLabel;
+      postcardMiniStamp.dataset.tone = result.lostLetter.stampTone;
+    }
+    if (postcardDestinationChip) {
+      postcardDestinationChip.textContent = `DESTINATION · ${route.title} (${route.path})`;
+    }
+    if (postcardKeepsake) postcardKeepsake.hidden = false;
+    if (outcomeKicker) outcomeKicker.textContent = `POSTMARKED · ${result.stamp}`;
     outcomeMessage.textContent = completionMessage;
     deliverButton.disabled = false;
     if (replayButton) replayButton.disabled = false;
+    if (sharePostcardButton) {
+      sharePostcardButton.dataset.routeTitle = route.title;
+      sharePostcardButton.hidden = false;
+    }
     destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => { button.disabled = false; });
     const postmark = makePostmark(missingPath);
     completionStamp.textContent = postmark;
@@ -239,14 +445,59 @@ function resetDelivery(): void {
   if (firstSuggestion) selectDestination(firstSuggestion, false);
   else {
     destinationOptions?.querySelectorAll<HTMLButtonElement>('[data-path]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    mapStopsStrip?.querySelectorAll<HTMLLIElement>('[data-map-route]').forEach((chip) => chip.classList.remove('is-active'));
+    if (mapScene) delete mapScene.dataset.selectedStop;
     if (deliverButton) deliverButton.disabled = true;
   }
   if (deliveryStatus) deliveryStatus.textContent = 'Delivery reset. Choose a destination to begin again.';
 }
 
+async function copyKeepsakeNote(): Promise<void> {
+  if (!sharePostcardButton || !shareFeedback) return;
+  const routeTitle = sharePostcardButton.dataset.routeTitle || 'The Post Office';
+  const note = `Pip delivered a lost letter to ${routeTitle} at THREADPOST — The Pocket Post Office. Even broken links deserve a second delivery: ${PUBLIC_DEMO_URL}`;
+
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(note);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (!copied && typeof document.execCommand === 'function') {
+    const helper = document.createElement('textarea');
+    helper.value = note;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.left = '-9999px';
+    document.body.append(helper);
+    helper.select();
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    helper.remove();
+  }
+
+  shareFeedback.textContent = copied
+    ? 'Keepsake note copied — ready to paste wherever you share.'
+    : `Copy this keepsake note: ${note}`;
+  shareFeedback.hidden = false;
+  if (deliveryStatus) {
+    deliveryStatus.textContent = copied
+      ? 'Keepsake note copied to your clipboard.'
+      : 'Clipboard unavailable. Keepsake note shown on screen.';
+  }
+}
+
 deliverButton?.addEventListener('click', deliver);
 replayButton?.addEventListener('click', deliver);
 resetButton?.addEventListener('click', resetDelivery);
+sharePostcardButton?.addEventListener('click', () => { void copyKeepsakeNote(); });
 
 function searchRoutes(): void {
   if (!routeIndex || !searchInput || !searchFeedback || !noResults) return;
